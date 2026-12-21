@@ -1,0 +1,1016 @@
+{
+ "version": 1,
+ "credit": {
+  "en": "Concept list inspired by Neo Kim (@systemdesignone). Grouping, explanations and lessons are Orbit’s own.",
+  "fr": "Liste inspirée de Neo Kim (@systemdesignone). Le regroupement, les explications et les leçons sont propres à Orbit."
+ },
+ "groups": [
+  {
+   "id": "found",
+   "title": {
+    "en": "Foundations of machine learning",
+    "fr": "Fondations du machine learning"
+   },
+   "items": [
+    {
+     "id": "ml",
+     "name": {
+      "en": "Machine learning",
+      "fr": "Machine learning"
+     },
+     "desc": {
+      "en": "Programs that learn patterns from data instead of hand-written rules.",
+      "fr": "Des programmes qui apprennent des régularités dans les données au lieu de règles écrites à la main."
+     },
+     "where": {
+      "course": "ml101",
+      "module": "l1"
+     }
+    },
+    {
+     "id": "nn",
+     "name": {
+      "en": "Neural networks",
+      "fr": "Réseaux de neurones"
+     },
+     "desc": {
+      "en": "Layers of simple units whose weights are tuned to map inputs to outputs.",
+      "fr": "Des couches d’unités simples dont les poids sont réglés pour relier entrées et sorties."
+     },
+     "where": {
+      "course": "dl101",
+      "module": "n1"
+     }
+    },
+    {
+     "id": "dl",
+     "name": {
+      "en": "Deep learning",
+      "fr": "Deep learning"
+     },
+     "desc": {
+      "en": "Neural networks with many layers, trained on large data.",
+      "fr": "Des réseaux de neurones à nombreuses couches, entraînés sur beaucoup de données."
+     },
+     "where": {
+      "course": "dl101",
+      "module": "n3"
+     }
+    },
+    {
+     "id": "loss",
+     "name": {
+      "en": "Loss functions",
+      "fr": "Fonctions de perte"
+     },
+     "desc": {
+      "en": "One number that says how wrong the model is; training pushes it down.",
+      "fr": "Un nombre qui dit à quel point le modèle se trompe ; l’entraînement le fait baisser."
+     },
+     "where": {
+      "lesson": "math101-m4-l3"
+     }
+    },
+    {
+     "id": "gd",
+     "name": {
+      "en": "Gradient descent and optimization",
+      "fr": "Descente de gradient et optimisation"
+     },
+     "desc": {
+      "en": "Repeatedly nudge the weights downhill on the loss.",
+      "fr": "Pousser les poids pas à pas vers le bas de la perte."
+     },
+     "where": {
+      "course": "math103",
+      "module": "c3"
+     }
+    },
+    {
+     "id": "bp",
+     "name": {
+      "en": "Backpropagation",
+      "fr": "Rétropropagation"
+     },
+     "desc": {
+      "en": "The chain rule, applied backwards, to get every weight’s gradient.",
+      "fr": "La règle de la chaîne, appliquée à l’envers, pour obtenir le gradient de chaque poids."
+     },
+     "where": {
+      "course": "dl101",
+      "module": "n1"
+     }
+    },
+    {
+     "id": "gen",
+     "name": {
+      "en": "Generalization",
+      "fr": "Généralisation"
+     },
+     "desc": {
+      "en": "Doing well on new data, not just the training set.",
+      "fr": "Bien réussir sur des données nouvelles, pas seulement sur l’entraînement."
+     },
+     "where": {
+      "course": "ml101",
+      "module": "l2"
+     }
+    },
+    {
+     "id": "ssl",
+     "name": {
+      "en": "Self-supervised learning",
+      "fr": "Apprentissage auto-supervisé"
+     },
+     "desc": {
+      "en": "The data supplies its own labels, like predicting the next word.",
+      "fr": "Les données fournissent leurs propres étiquettes, comme prédire le mot suivant."
+     },
+     "where": {
+      "course": "llm201",
+      "module": "g2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "llm",
+   "title": {
+    "en": "How language models work",
+    "fr": "Comment marchent les modèles de langage"
+   },
+   "items": [
+    {
+     "id": "llms",
+     "name": {
+      "en": "Large language models",
+      "fr": "Grands modèles de langage"
+     },
+     "desc": {
+      "en": "Huge next-token predictors trained on vast text.",
+      "fr": "D’immenses prédicteurs du token suivant, entraînés sur des masses de texte."
+     },
+     "where": {
+      "lesson": "agent101-a1-l1"
+     }
+    },
+    {
+     "id": "genai",
+     "name": {
+      "en": "Generative AI",
+      "fr": "IA générative"
+     },
+     "desc": {
+      "en": "Models that create new text, images, audio or code.",
+      "fr": "Des modèles qui créent du texte, des images, du son ou du code."
+     },
+     "where": {
+      "lesson": "agent101-a1-l2"
+     }
+    },
+    {
+     "id": "tok",
+     "name": {
+      "en": "Tokenization",
+      "fr": "Tokenisation"
+     },
+     "desc": {
+      "en": "Cutting text into the pieces the model reads and writes.",
+      "fr": "Découper le texte en morceaux que le modèle lit et écrit."
+     },
+     "where": {
+      "lesson": "agent101-a1-l1"
+     }
+    },
+    {
+     "id": "ar",
+     "name": {
+      "en": "Autoregressive generation",
+      "fr": "Génération autorégressive"
+     },
+     "desc": {
+      "en": "Writing one token at a time, each based on all the previous ones.",
+      "fr": "Écrire un token à la fois, chacun d’après tous les précédents."
+     },
+     "where": {
+      "lesson": "agent101-a1-l1"
+     }
+    },
+    {
+     "id": "tf",
+     "name": {
+      "en": "Transformers and self-attention",
+      "fr": "Transformers et auto-attention"
+     },
+     "desc": {
+      "en": "The architecture where every token looks at every other token.",
+      "fr": "L’architecture où chaque token regarde tous les autres."
+     },
+     "where": {
+      "course": "llm201",
+      "module": "g1"
+     }
+    },
+    {
+     "id": "emb",
+     "name": {
+      "en": "Embeddings",
+      "fr": "Embeddings"
+     },
+     "desc": {
+      "en": "Text turned into vectors, so similar meanings sit close together.",
+      "fr": "Du texte changé en vecteurs, pour que les sens proches soient voisins."
+     },
+     "where": {
+      "lesson": "agent101-a3-l4"
+     }
+    },
+    {
+     "id": "ctxw",
+     "name": {
+      "en": "Context windows and long context",
+      "fr": "Fenêtre de contexte et contexte long"
+     },
+     "desc": {
+      "en": "How much text the model can see in one request.",
+      "fr": "Combien de texte le modèle peut voir dans une seule demande."
+     },
+     "where": {
+      "lesson": "agent101-a1-l3"
+     }
+    },
+    {
+     "id": "temp",
+     "name": {
+      "en": "Temperature and sampling",
+      "fr": "Température et échantillonnage"
+     },
+     "desc": {
+      "en": "How freely the next token is picked: focused or varied.",
+      "fr": "Avec quelle liberté le token suivant est choisi : concentré ou varié."
+     },
+     "where": {
+      "lesson": "agent101-a1-l3"
+     }
+    },
+    {
+     "id": "mm",
+     "name": {
+      "en": "Multimodal AI",
+      "fr": "IA multimodale"
+     },
+     "desc": {
+      "en": "Models that read or produce images, audio and text together.",
+      "fr": "Des modèles qui lisent ou produisent images, son et texte ensemble."
+     },
+     "where": {
+      "course": "llm201",
+      "module": "g4"
+     }
+    },
+    {
+     "id": "diff",
+     "name": {
+      "en": "Diffusion models",
+      "fr": "Modèles de diffusion"
+     },
+     "desc": {
+      "en": "Generate images by removing noise step by step.",
+      "fr": "Générer des images en retirant le bruit étape par étape."
+     },
+     "where": {
+      "course": "llm201",
+      "module": "g4"
+     }
+    },
+    {
+     "id": "moe",
+     "name": {
+      "en": "Mixture of experts",
+      "fr": "Mixture of experts"
+     },
+     "desc": {
+      "en": "Many sub-networks; a router uses only a few per token.",
+      "fr": "Beaucoup de sous-réseaux ; un routeur n’en utilise que quelques-uns par token."
+     },
+     "where": {
+      "course": "aieng201",
+      "module": "e5"
+     }
+    }
+   ]
+  },
+  {
+   "id": "train",
+   "title": {
+    "en": "Training and post-training",
+    "fr": "Entraînement et post-entraînement"
+   },
+   "items": [
+    {
+     "id": "pre",
+     "name": {
+      "en": "Pretraining",
+      "fr": "Pré-entraînement"
+     },
+     "desc": {
+      "en": "Learning language by predicting text on a huge corpus.",
+      "fr": "Apprendre la langue en prédisant du texte sur un immense corpus."
+     },
+     "where": {
+      "lesson": "agent101-a1-l2"
+     }
+    },
+    {
+     "id": "scale",
+     "name": {
+      "en": "Scaling laws",
+      "fr": "Lois d’échelle"
+     },
+     "desc": {
+      "en": "How loss falls as you add parameters, data and compute.",
+      "fr": "Comment la perte baisse quand on ajoute paramètres, données et calcul."
+     },
+     "where": {
+      "course": "cs336",
+      "module": "s3"
+     }
+    },
+    {
+     "id": "ft",
+     "name": {
+      "en": "Fine-tuning and instruction tuning",
+      "fr": "Affinage et affinage sur instructions"
+     },
+     "desc": {
+      "en": "Extra training on examples so the model follows instructions.",
+      "fr": "Un entraînement de plus sur des exemples pour suivre les instructions."
+     },
+     "where": {
+      "course": "llm201",
+      "module": "g3"
+     }
+    },
+    {
+     "id": "peft",
+     "name": {
+      "en": "Parameter-efficient fine-tuning",
+      "fr": "Affinage économe en paramètres"
+     },
+     "desc": {
+      "en": "Train a small add-on (like LoRA) instead of every weight.",
+      "fr": "Entraîner un petit ajout (comme LoRA) au lieu de tous les poids."
+     },
+     "where": {
+      "course": "llm201",
+      "module": "g3"
+     }
+    },
+    {
+     "id": "rlhf",
+     "name": {
+      "en": "RLHF",
+      "fr": "RLHF"
+     },
+     "desc": {
+      "en": "Reinforcement learning from human preference ratings.",
+      "fr": "Apprentissage par renforcement à partir de préférences humaines."
+     },
+     "where": {
+      "course": "rl201",
+      "module": "rl3"
+     }
+    },
+    {
+     "id": "dpo",
+     "name": {
+      "en": "Direct preference optimization",
+      "fr": "Optimisation directe des préférences (DPO)"
+     },
+     "desc": {
+      "en": "Learn from preferred vs rejected answers without a separate reward model.",
+      "fr": "Apprendre des réponses préférées et rejetées sans modèle de récompense séparé."
+     },
+     "where": {
+      "course": "rl201",
+      "module": "rl3"
+     }
+    },
+    {
+     "id": "synth",
+     "name": {
+      "en": "Synthetic data and self-instruction",
+      "fr": "Données synthétiques et auto-instruction"
+     },
+     "desc": {
+      "en": "Training examples written by models, then filtered.",
+      "fr": "Des exemples d’entraînement écrits par des modèles, puis filtrés."
+     },
+     "where": {
+      "course": "cs336",
+      "module": "s4"
+     }
+    },
+    {
+     "id": "cur",
+     "name": {
+      "en": "Data curation and deduplication",
+      "fr": "Curation et déduplication des données"
+     },
+     "desc": {
+      "en": "Choosing, cleaning and removing duplicate training data.",
+      "fr": "Choisir, nettoyer et retirer les doublons des données d’entraînement."
+     },
+     "where": {
+      "course": "cs336",
+      "module": "s4"
+     }
+    },
+    {
+     "id": "dist",
+     "name": {
+      "en": "Knowledge distillation",
+      "fr": "Distillation"
+     },
+     "desc": {
+      "en": "A small student model learns to copy a big teacher.",
+      "fr": "Un petit modèle élève apprend à imiter un grand modèle professeur."
+     },
+     "where": {
+      "course": "aieng201",
+      "module": "e4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "use",
+   "title": {
+    "en": "Using models well",
+    "fr": "Bien utiliser les modèles"
+   },
+   "items": [
+    {
+     "id": "pe",
+     "name": {
+      "en": "Prompt engineering",
+      "fr": "Prompt engineering"
+     },
+     "desc": {
+      "en": "Designing the input so the model reliably does the task.",
+      "fr": "Concevoir l’entrée pour que le modèle fasse la tâche de façon fiable."
+     },
+     "where": {
+      "lesson": "agent101-a1-l4"
+     }
+    },
+    {
+     "id": "icl",
+     "name": {
+      "en": "In-context learning",
+      "fr": "Apprentissage en contexte"
+     },
+     "desc": {
+      "en": "The model picks up a pattern from examples in the prompt.",
+      "fr": "Le modèle reprend un schéma à partir d’exemples dans le prompt."
+     },
+     "where": {
+      "lesson": "agent101-a1-l4"
+     }
+    },
+    {
+     "id": "cot",
+     "name": {
+      "en": "Reasoning and chain-of-thought",
+      "fr": "Raisonnement et chaîne de pensée"
+     },
+     "desc": {
+      "en": "Working step by step before answering.",
+      "fr": "Travailler étape par étape avant de répondre."
+     },
+     "where": {
+      "lesson": "agent101-a1-l5"
+     }
+    },
+    {
+     "id": "ce",
+     "name": {
+      "en": "Context engineering",
+      "fr": "Ingénierie du contexte"
+     },
+     "desc": {
+      "en": "Choosing exactly what goes into the context, and when.",
+      "fr": "Choisir exactement ce qui entre dans le contexte, et quand."
+     },
+     "where": {
+      "lesson": "agent101-a3-l1"
+     }
+    },
+    {
+     "id": "hal",
+     "name": {
+      "en": "Hallucination and grounding",
+      "fr": "Hallucination et ancrage"
+     },
+     "desc": {
+      "en": "Confident made-up facts, and tying answers to real sources.",
+      "fr": "Des faits inventés avec assurance, et l’ancrage dans de vraies sources."
+     },
+     "where": {
+      "lesson": "agent101-a1-l3"
+     }
+    },
+    {
+     "id": "so",
+     "name": {
+      "en": "Structured outputs and constrained decoding",
+      "fr": "Sorties structurées et décodage contraint"
+     },
+     "desc": {
+      "en": "Forcing the output into a fixed format such as JSON.",
+      "fr": "Forcer la sortie dans un format fixe comme le JSON."
+     },
+     "where": {
+      "lesson": "agent101-a5-l1"
+     }
+    },
+    {
+     "id": "tools",
+     "name": {
+      "en": "Tool and function calling",
+      "fr": "Appel d’outils et de fonctions"
+     },
+     "desc": {
+      "en": "The model asks your code to run a function for it.",
+      "fr": "Le modèle demande à votre code d’exécuter une fonction pour lui."
+     },
+     "where": {
+      "lesson": "agent101-a4-l3"
+     }
+    },
+    {
+     "id": "mcp",
+     "name": {
+      "en": "Model Context Protocol",
+      "fr": "Model Context Protocol"
+     },
+     "desc": {
+      "en": "A standard way to plug tools and data into agents.",
+      "fr": "Une façon standard de brancher outils et données sur des agents."
+     },
+     "where": {
+      "lesson": "agent101-a4-l2"
+     }
+    },
+    {
+     "id": "agents",
+     "name": {
+      "en": "AI agents and agentic workflows",
+      "fr": "Agents IA et workflows agentiques"
+     },
+     "desc": {
+      "en": "A model in a loop that picks its next step with tools.",
+      "fr": "Un modèle dans une boucle qui choisit sa prochaine étape avec des outils."
+     },
+     "where": {
+      "lesson": "agent101-a2-l1"
+     }
+    },
+    {
+     "id": "route",
+     "name": {
+      "en": "Model routing",
+      "fr": "Routage de modèles"
+     },
+     "desc": {
+      "en": "Sending each request to the cheapest model that can handle it.",
+      "fr": "Envoyer chaque demande au modèle le moins cher qui sait la traiter."
+     },
+     "where": {
+      "lesson": "agent101-a8-l2"
+     }
+    },
+    {
+     "id": "durable",
+     "name": {
+      "en": "Checkpointing and durable agent execution",
+      "fr": "Points de reprise et exécution durable"
+     },
+     "desc": {
+      "en": "Saving an agent’s progress so it can resume after a crash.",
+      "fr": "Sauvegarder l’avancement d’un agent pour reprendre après une panne."
+     },
+     "where": {
+      "course": "agent301",
+      "module": "z1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ret",
+   "title": {
+    "en": "Retrieval and search",
+    "fr": "Recherche et récupération"
+   },
+   "items": [
+    {
+     "id": "rag",
+     "name": {
+      "en": "Retrieval-augmented generation",
+      "fr": "Génération augmentée par la recherche (RAG)"
+     },
+     "desc": {
+      "en": "Look up relevant documents, then answer from them.",
+      "fr": "Chercher des documents pertinents, puis répondre à partir d’eux."
+     },
+     "where": {
+      "course": "rag201",
+      "module": "r1"
+     }
+    },
+    {
+     "id": "sem",
+     "name": {
+      "en": "Semantic search",
+      "fr": "Recherche sémantique"
+     },
+     "desc": {
+      "en": "Search by meaning, using embeddings.",
+      "fr": "Chercher par le sens, avec des embeddings."
+     },
+     "where": {
+      "lesson": "agent101-a3-l4"
+     }
+    },
+    {
+     "id": "bm25",
+     "name": {
+      "en": "BM25 and lexical search",
+      "fr": "BM25 et recherche lexicale"
+     },
+     "desc": {
+      "en": "Classic keyword search that scores matching words.",
+      "fr": "La recherche par mots-clés classique qui note les mots communs."
+     },
+     "where": {
+      "course": "rag201",
+      "module": "r2"
+     }
+    },
+    {
+     "id": "hyb",
+     "name": {
+      "en": "Hybrid retrieval",
+      "fr": "Recherche hybride"
+     },
+     "desc": {
+      "en": "Combining keyword and semantic search.",
+      "fr": "Combiner recherche par mots-clés et recherche sémantique."
+     },
+     "where": {
+      "course": "rag201",
+      "module": "r2"
+     }
+    },
+    {
+     "id": "rr",
+     "name": {
+      "en": "Retrieval reranking",
+      "fr": "Reclassement des résultats"
+     },
+     "desc": {
+      "en": "A second, finer model re-orders the top results.",
+      "fr": "Un second modèle, plus fin, réordonne les meilleurs résultats."
+     },
+     "where": {
+      "course": "rag201",
+      "module": "r2"
+     }
+    },
+    {
+     "id": "qr",
+     "name": {
+      "en": "Query rewriting",
+      "fr": "Réécriture de requête"
+     },
+     "desc": {
+      "en": "Rephrasing the question so the search finds better matches.",
+      "fr": "Reformuler la question pour que la recherche trouve mieux."
+     },
+     "where": {
+      "course": "rag201",
+      "module": "r2"
+     }
+    },
+    {
+     "id": "chunk",
+     "name": {
+      "en": "Chunking and document segmentation",
+      "fr": "Découpage des documents"
+     },
+     "desc": {
+      "en": "Splitting documents into passages worth embedding.",
+      "fr": "Découper les documents en passages utiles à vectoriser."
+     },
+     "where": {
+      "course": "rag201",
+      "module": "r3"
+     }
+    },
+    {
+     "id": "ann",
+     "name": {
+      "en": "Vector search and nearest neighbours",
+      "fr": "Recherche vectorielle et plus proches voisins"
+     },
+     "desc": {
+      "en": "Finding the closest vectors fast, approximately.",
+      "fr": "Trouver vite, approximativement, les vecteurs les plus proches."
+     },
+     "where": {
+      "course": "rag201",
+      "module": "r3"
+     }
+    },
+    {
+     "id": "vdb",
+     "name": {
+      "en": "Vector databases",
+      "fr": "Bases de données vectorielles"
+     },
+     "desc": {
+      "en": "Stores built to hold and search millions of vectors.",
+      "fr": "Des bases faites pour stocker et chercher des millions de vecteurs."
+     },
+     "where": {
+      "course": "rag201",
+      "module": "r3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "serve",
+   "title": {
+    "en": "Serving: speed and cost",
+    "fr": "Servir les modèles : vitesse et coût"
+   },
+   "items": [
+    {
+     "id": "inf",
+     "name": {
+      "en": "Inference",
+      "fr": "Inférence"
+     },
+     "desc": {
+      "en": "Running a trained model to get answers.",
+      "fr": "Faire tourner un modèle entraîné pour obtenir des réponses."
+     },
+     "where": {
+      "course": "aieng201",
+      "module": "e1"
+     }
+    },
+    {
+     "id": "kv",
+     "name": {
+      "en": "KV cache",
+      "fr": "Cache KV"
+     },
+     "desc": {
+      "en": "Remembering past attention results so each new token is cheaper.",
+      "fr": "Garder les calculs d’attention passés pour que chaque nouveau token coûte moins."
+     },
+     "where": {
+      "course": "aieng201",
+      "module": "e1"
+     }
+    },
+    {
+     "id": "eng",
+     "name": {
+      "en": "LLM serving engines",
+      "fr": "Moteurs de service des LLM"
+     },
+     "desc": {
+      "en": "Software that runs models for many users at once.",
+      "fr": "Les logiciels qui font tourner les modèles pour beaucoup d’utilisateurs à la fois."
+     },
+     "where": {
+      "course": "aieng201",
+      "module": "e2"
+     }
+    },
+    {
+     "id": "cb",
+     "name": {
+      "en": "Continuous batching",
+      "fr": "Batching continu"
+     },
+     "desc": {
+      "en": "Mixing many users’ requests on the GPU, step by step.",
+      "fr": "Mélanger les demandes de nombreux utilisateurs sur le GPU, étape par étape."
+     },
+     "where": {
+      "course": "aieng201",
+      "module": "e2"
+     }
+    },
+    {
+     "id": "spec",
+     "name": {
+      "en": "Speculative decoding",
+      "fr": "Décodage spéculatif"
+     },
+     "desc": {
+      "en": "A small model drafts tokens; the big one checks them in one pass.",
+      "fr": "Un petit modèle propose des tokens ; le grand les vérifie en une passe."
+     },
+     "where": {
+      "course": "aieng201",
+      "module": "e3"
+     }
+    },
+    {
+     "id": "opt",
+     "name": {
+      "en": "Inference optimization",
+      "fr": "Optimisation de l’inférence"
+     },
+     "desc": {
+      "en": "All the tricks that cut latency and cost per token.",
+      "fr": "Toutes les astuces qui réduisent la latence et le coût par token."
+     },
+     "where": {
+      "course": "aieng201",
+      "module": "e3"
+     }
+    },
+    {
+     "id": "quant",
+     "name": {
+      "en": "Quantization",
+      "fr": "Quantification"
+     },
+     "desc": {
+      "en": "Storing weights with fewer bits to save memory and time.",
+      "fr": "Stocker les poids sur moins de bits pour gagner mémoire et temps."
+     },
+     "where": {
+      "course": "aieng201",
+      "module": "e4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "eval",
+   "title": {
+    "en": "Evaluation and operations",
+    "fr": "Évaluation et exploitation"
+   },
+   "items": [
+    {
+     "id": "evals",
+     "name": {
+      "en": "Model evaluation",
+      "fr": "Évaluation des modèles"
+     },
+     "desc": {
+      "en": "Repeatable tests that score a model or agent.",
+      "fr": "Des tests reproductibles qui notent un modèle ou un agent."
+     },
+     "where": {
+      "lesson": "agent101-a6-l1"
+     }
+    },
+    {
+     "id": "judge",
+     "name": {
+      "en": "LLM-as-a-judge",
+      "fr": "LLM comme juge"
+     },
+     "desc": {
+      "en": "Using a model to grade outputs against a rubric.",
+      "fr": "Utiliser un modèle pour noter des sorties selon une grille."
+     },
+     "where": {
+      "lesson": "agent101-a6-l4"
+     }
+    },
+    {
+     "id": "obs",
+     "name": {
+      "en": "Observability and tracing",
+      "fr": "Observabilité et traçage"
+     },
+     "desc": {
+      "en": "Recording every step an agent takes, to debug it.",
+      "fr": "Enregistrer chaque étape d’un agent pour le déboguer."
+     },
+     "where": {
+      "lesson": "agent101-a6-l3"
+     }
+    },
+    {
+     "id": "mlops",
+     "name": {
+      "en": "MLOps and production operations",
+      "fr": "MLOps et exploitation en production"
+     },
+     "desc": {
+      "en": "Deploying, monitoring and updating models reliably.",
+      "fr": "Déployer, surveiller et mettre à jour les modèles de façon fiable."
+     },
+     "where": {
+      "course": "agent301",
+      "module": "z2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "safe",
+   "title": {
+    "en": "Safety and alignment",
+    "fr": "Sûreté et alignement"
+   },
+   "items": [
+    {
+     "id": "inj",
+     "name": {
+      "en": "Prompt injection and AI security",
+      "fr": "Injection de prompt et sécurité"
+     },
+     "desc": {
+      "en": "Hidden instructions in content that try to hijack an agent.",
+      "fr": "Des instructions cachées dans un contenu qui tentent de détourner un agent."
+     },
+     "where": {
+      "lesson": "agent101-a7-l1"
+     }
+    },
+    {
+     "id": "guard",
+     "name": {
+      "en": "AI safety and guardrails",
+      "fr": "Sûreté et garde-fous"
+     },
+     "desc": {
+      "en": "Limits and checks that keep a system from doing harm.",
+      "fr": "Des limites et contrôles qui empêchent un système de nuire."
+     },
+     "where": {
+      "lesson": "agent101-a7-l3"
+     }
+    },
+    {
+     "id": "align",
+     "name": {
+      "en": "AI alignment",
+      "fr": "Alignement de l’IA"
+     },
+     "desc": {
+      "en": "Making AI systems pursue what people actually intend.",
+      "fr": "Faire que les systèmes d’IA visent ce que les gens veulent vraiment."
+     },
+     "where": {
+      "course": "safety201",
+      "module": "sf2"
+     }
+    },
+    {
+     "id": "interp",
+     "name": {
+      "en": "Explainability and interpretability",
+      "fr": "Explicabilité et interprétabilité"
+     },
+     "desc": {
+      "en": "Understanding what is happening inside the network.",
+      "fr": "Comprendre ce qui se passe à l’intérieur du réseau."
+     },
+     "where": {
+      "course": "safety201",
+      "module": "sf3"
+     }
+    },
+    {
+     "id": "resp",
+     "name": {
+      "en": "Responsible AI, governance, fairness and privacy",
+      "fr": "IA responsable, gouvernance, équité et vie privée"
+     },
+     "desc": {
+      "en": "Rules and practices for fair, lawful, private AI.",
+      "fr": "Règles et pratiques pour une IA équitable, légale et respectueuse de la vie privée."
+     },
+     "where": {
+      "course": "safety201",
+      "module": "sf5"
+     }
+    }
+   ]
+  }
+ ]
+}

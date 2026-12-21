@@ -453,7 +453,79 @@ function cost(el, sc, ctx) {
   return () => el.removeEventListener('input', h);
 }
 
-const SCENES = { tokens, temperature, context, agentloop, pipeline, structures, orbit3d, prism3d, grid, cpm, kanban, cost };
+
+/* ---------- trace: step through a Python program line by line (steps recorded from a real run) */
+function trace(el, sc, ctx) {
+  const L = ctx.L, code = (typeof sc.code === 'string' ? sc.code : L(sc.code)).split('\n'), steps = sc.steps;
+  const stage = frame(el, ctx, `<ol class="tr-code mono">${code.map((ln, k) => `<li data-l="${k + 1}"><span>${esc(ln) || ' '}</span></li>`).join('')}</ol>
+    <div class="tr-side"><div><span class="eyebrow">${esc(L(T('Variables', 'Variables')))}</span><table class="tr-vars mono"><tbody></tbody></table></div>
+    <div><span class="eyebrow">${esc(L(T('Output', 'Sortie')))}</span><pre class="tr-out mono"></pre></div></div>
+    <p class="small mono muted tr-meta" aria-live="polite"></p>`,
+    [{ id: 'back', label: T('Back', 'Retour') }, { id: 'step', label: T('Next line', 'Ligne suivante') }, { id: 'play', label: PLAY }, { id: 'reset', label: RESET }]);
+  let i = 0, prev = {};
+  const draw = () => {
+    const s = steps[i];
+    stage.querySelectorAll('.tr-code li').forEach(li => li.classList.toggle('on', +li.dataset.l === s.line));
+    const rows = Object.entries(s.vars);
+    stage.querySelector('.tr-vars tbody').innerHTML = rows.length ? rows.map(([k, v]) => `<tr class="${prev[k] !== v ? 'chg' : ''}"><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('') : `<tr><td class="muted">${esc(L(T('none yet', 'aucune pour l’instant')))}</td></tr>`;
+    stage.querySelector('.tr-out').textContent = s.out || '';
+    stage.querySelector('.tr-meta').textContent = s.line ? `${L(T('About to run line', 'Prochaine ligne'))} ${s.line} · ${L(T('step', 'étape'))} ${i + 1}/${steps.length}` : L(T('Program finished.', 'Programme terminé.'));
+  };
+  const go = k => { prev = steps[i] ? steps[i].vars : {}; i = Math.max(0, Math.min(steps.length - 1, k)); draw(); if (i === steps.length - 1) { tk.stop(); const pb = el.querySelector('[data-sc="play"]'); if (pb) pb.textContent = L(PLAY); } };
+  const tk = ticker(() => go(i + 1), 1100, ctx);
+  const off = onCtl(el, { back: () => { tk.stop(); go(i - 1); }, step: () => { tk.stop(); go(i + 1); }, reset: () => { tk.stop(); prev = {}; i = 0; draw(); },
+    play: b => { if (tk.on) { tk.stop(); b.textContent = L(PLAY); } else { if (i === steps.length - 1) { i = 0; prev = {}; } b.textContent = L(PAUSE); tk.play(); } } });
+  draw();
+  return () => { tk.stop(); off(); };
+}
+
+/* ---------- plot: a function graph with sliders for its numbers */
+const FN = {
+  linear: (x, p) => p.w * x + p.b,
+  quad: (x, p) => p.a * x * x + p.b * x + p.c,
+  exp: (x, p) => p.a * Math.pow(p.base, x),
+  log: (x, p) => x > 0 ? Math.log(x) / Math.log(p.base) : NaN,
+  relu: (x, p) => Math.max(0, p.w * x + p.b),
+  sigmoid: (x, p) => 1 / (1 + Math.exp(-(p.w * x + p.b))),
+  abs: (x, p) => Math.abs(x - p.h) + p.k
+};
+const FORM = {
+  linear: p => `y = ${p.w}x ${p.b < 0 ? '−' : '+'} ${Math.abs(p.b)}`,
+  quad: p => `y = ${p.a}x² ${p.b < 0 ? '−' : '+'} ${Math.abs(p.b)}x ${p.c < 0 ? '−' : '+'} ${Math.abs(p.c)}`,
+  exp: p => `y = ${p.a} · ${p.base}ˣ`,
+  log: p => `y = log₍${p.base}₎(x)`,
+  relu: p => `y = max(0, ${p.w}x ${p.b < 0 ? '−' : '+'} ${Math.abs(p.b)})`,
+  sigmoid: p => `y = 1 / (1 + e^−(${p.w}x ${p.b < 0 ? '−' : '+'} ${Math.abs(p.b)}))`,
+  abs: p => `y = |x ${p.h < 0 ? '+' : '−'} ${Math.abs(p.h)}| ${p.k < 0 ? '−' : '+'} ${Math.abs(p.k)}`
+};
+function plot(el, sc, ctx) {
+  const L = ctx.L, W = 320, H = 240, [x0, x1] = sc.xr || [-5, 5], [y0, y1] = sc.yr || [-5, 5];
+  const v = Object.fromEntries(sc.params.map(q => [q.k, q.value]));
+  const sx = x => (x - x0) / (x1 - x0) * W, sy = y => H - (y - y0) / (y1 - y0) * H;
+  let grid = '';
+  for (let x = Math.ceil(x0); x <= x1; x++) grid += `<line x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}" class="${x === 0 ? 'ax' : 'gl'}"/>`;
+  const ys = (y1 - y0) > 20 ? 5 : 1;
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1; y += ys) grid += `<line x1="0" y1="${sy(y)}" x2="${W}" y2="${sy(y)}" class="${y === 0 ? 'ax' : 'gl'}"/>`;
+  const stage = frame(el, ctx, `<svg class="pl" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L(sc.caption || T('Graph', 'Graphique')))}">${grid}
+      <text x="${W - 4}" y="${sy(0) - 4}" text-anchor="end" class="lb">x</text><text x="${sx(0) + 4}" y="12" class="lb">y</text>
+      <path class="ghost"/><path class="cv"/></svg>
+    <p class="mono pl-f" aria-live="polite"></p>
+    <div class="co">${sc.params.map(q => `<label class="co-r"><span class="small">${esc(L(q.label))}</span><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}" data-k="${q.k}"><b class="mono" data-o="${q.k}"></b></label>`).join('')}</div>
+    ${sc.ask ? `<p class="small pl-ask">${esc(L(sc.ask))}</p>` : ''}`);
+  const path = p => { let d = '', pen = false; for (let k = 0; k <= 200; k++) { const x = x0 + (x1 - x0) * k / 200, y = FN[sc.fn](x, p); if (!isFinite(y) || y < y0 - 50 || y > y1 + 50) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`; pen = true; } return d; };
+  const start = Object.fromEntries(sc.params.map(q => [q.k, q.value]));
+  stage.querySelector('.ghost').setAttribute('d', path(start));
+  const draw = () => {
+    stage.querySelector('.cv').setAttribute('d', path(v));
+    sc.params.forEach(q => { stage.querySelector(`[data-o="${q.k}"]`).textContent = v[q.k]; });
+    stage.querySelector('.pl-f').textContent = FORM[sc.fn](v);
+  };
+  const h = e => { const i = e.target.closest('[data-k]'); if (!i) return; v[i.dataset.k] = +i.value; draw(); };
+  el.addEventListener('input', h); draw();
+  return () => el.removeEventListener('input', h);
+}
+
+const SCENES = { trace, plot, tokens, temperature, context, agentloop, pipeline, structures, orbit3d, prism3d, grid, cpm, kanban, cost };
 window.OrbitScenes = {
   mount(el, sc, ctx) { const f = SCENES[sc.type]; if (!f) { el.textContent = ''; return () => {}; } try { return f(el, sc, ctx) || (() => {}); } catch (e) { el.textContent = ''; return () => {}; } },
   is3d: sc => ['orbit3d', 'prism3d'].includes(sc?.type),
