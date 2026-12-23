@@ -227,10 +227,12 @@ const metaLine = parts => `<p class="meta">${parts.filter(Boolean).map(x => `<sp
 // one lamp on the lake per finished lesson (bonus certificates have their own list)
 const realLessons = () => Object.entries(state.progress.lessons).filter(([k, v]) => v && !v.off && !v.bonus && !k.startsWith('free11-'));
 const lampCount = () => realLessons().length;
+const inline = s => s.split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : `\u0001${esc(p)}`).join('').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : p.replace(/\u0001/g, '')).join('\u0002').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(?!\s)([^*]+?)\*/g, '<em>$1</em>').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : ms(p)).join('').replace(/\u0002/g, '');
+// answer options: only `code` is formatted, so a formula such as 2*3*4 stays as written
+const txc = o => String(L(o) ?? '').split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : ms(esc(p))).join('');
 function md(src) {
   const text = L(src);
   if (!text) return '';
-  const inline = s => s.split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : `\u0001${esc(p)}`).join('').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : p.replace(/\u0001/g, '')).join('\u0002').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(?!\s)([^*]+?)\*/g, '<em>$1</em>').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : ms(p)).join('').replace(/\u0002/g, '');
   return text.split(/(```[\s\S]*?```)/).flatMap(part => /^```/.test(part) ? [part] : part.split(/\n{2,}/)).filter(b => b.trim()).map(block => {
     if (/^```/.test(block) && /```$/.test(block.trim())) return `<pre class="code" tabindex="0"><code>${esc(block.replace(/^```\w*\n?/, '').replace(/\n?```\s*$/, ''))}</code></pre>`;
     const lines = block.split('\n');
@@ -861,7 +863,7 @@ function qHTML(key, q, mode, chosen, reveal) {
   const opts = (q.options || []).map((o, i) => {
     let cls = '';
     if (showFb) { if (i === q.answer) cls = 'right'; else if (i === chosen) cls = 'wrong'; } else if (i === chosen) cls = 'sel';
-    return `<button class="opt ${cls}" data-action="pick" data-key="${esc(key)}" data-i="${i}" ${showFb ? 'disabled' : ''}><span class="k">${'ABCDEFG'[i]}</span><span>${tx(o)}</span></button>`;
+    return `<button class="opt ${cls}" data-action="pick" data-key="${esc(key)}" data-i="${i}" ${showFb ? 'disabled' : ''}><span class="k">${'ABCDEFG'[i]}</span><span>${txc(o)}</span></button>`;
   }).join('');
   const fb = showFb ? `<div class="why ${chosen === q.answer ? 'good' : 'bad'}"><b>${esc(chosen === q.answer ? t('correct') : t('incorrect'))}</b>${md(q.why)}</div>` : '';
   return `<div class="q" data-qwrap="${esc(key)}"><div class="qtext">${md(q.q)}</div><div class="opts">${opts}</div>${fb}</div>`;
@@ -1266,7 +1268,7 @@ function teachHTML(l) {
   return `<div class="block"><h2 class="label">${esc(lang() === 'fr' ? 'Expliquez-le à votre tour' : 'Teach it back')}</h2>
     <p class="small muted">${esc(lang() === 'fr' ? 'Expliquez l’idée en 2–3 phrases, comme à un membre de votre équipe. C’est la façon la plus sûre de vérifier que vous avez compris.' : 'Explain the idea in 2–3 sentences, as you would to someone on your team. It is the surest test that you understood it.')}</p>
     <textarea id="teach-${esc(l.id)}" aria-label="${esc(lang() === 'fr' ? 'Votre explication' : 'Your explanation')}">${esc(saved)}</textarea>
-    ${keys.length ? `<p class="small muted">${esc(lang() === 'fr' ? 'Avez-vous utilisé :' : 'Did you use:')} ${keys.map(k => `<span class="pill plain">${esc(k)}</span>`).join(' ')}</p>` : ''}
+    ${keys.length ? `<p class="small muted">${esc(lang() === 'fr' ? 'Avez-vous utilisé :' : 'Did you use:')} ${keys.map(k => `<span class="pill plain">${inline(k)}</span>`).join(' ')}</p>` : ''}
     <div class="row"><button class="btn small" data-action="teach-save" data-id="${esc(l.id)}">${esc(t('saved') === 'Saved' ? 'Save' : 'Enregistrer')}</button>
     <button class="btn small" data-action="teach-ai" data-id="${esc(l.id)}" data-needs-sample hidden>${esc(lang() === 'fr' ? 'Avis du tuteur' : 'Get tutor feedback')}</button></div>
     <div class="why" id="teach-out-${esc(l.id)}" hidden></div></div>`;

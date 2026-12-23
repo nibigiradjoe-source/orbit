@@ -527,28 +527,34 @@ function plot(el, sc, ctx) {
 
 /* ---------- gitgraph: a repository's history, step by step (states precomputed at build time) */
 function gitgraph(el, sc, ctx) {
-  const L = ctx.L, steps = sc.steps, DX = 46, DY = 40, X0 = 24, Y0 = 26;
-  const lanes = sc.lanes || ['main'];
-  const W = Math.max(320, X0 * 2 + DX * (Math.max(...steps.map(s => s.commits.length)) - 1)), H = Y0 + DY * lanes.length + 10;
-  const stage = frame(el, ctx, `<div class="gg-wrap" tabindex="0"><svg class="gg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L(sc.caption))}"></svg></div>
-    <p class="mono gg-cmd" aria-live="polite"></p><p class="small gg-note"></p>
-    <p class="small mono muted gg-meta"></p>`,
+  const L = ctx.L, steps = sc.steps, DX = 62, DY = 74, X0 = 40, Y0 = 58;
+  const nl = 1 + Math.max(...steps.flatMap(s => s.commits.map(c => c.lane)));
+  const W = Math.max(340, X0 * 2 + DX * (Math.max(...steps.map(s => s.commits.length)) - 1) + 20), H = Y0 + DY * (nl - 1) + 40;
+  const stage = frame(el, ctx, `<div class="gg-wrap" tabindex="0"><svg class="gg" viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W * 1.35)}px" role="img" aria-label="${esc(L(sc.caption))}"></svg></div>
+    <p class="mono gg-cmd" aria-live="polite"></p><p class="gg-note"></p>
+    <p class="small muted gg-meta"></p>`,
     [{ id: 'back', label: T('Back', 'Retour') }, { id: 'step', label: T('Next step', 'Étape suivante') }, { id: 'reset', label: RESET }]);
   let i = 0;
   const draw = () => {
     const s = steps[i], pos = {};
     s.commits.forEach((c, k) => { pos[c.id] = [X0 + k * DX, Y0 + c.lane * DY]; });
-    let g = lanes.map((n, k) => `<text x="2" y="${Y0 + k * DY - 12}" class="gg-lane">${esc(n)}</text>`).join('');
+    let g = '';
     s.commits.forEach(c => c.parents.forEach(p => { const [x1, y1] = pos[p], [x2, y2] = pos[c.id];
       g += y1 === y2 ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="gg-edge"/>` : `<path d="M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}" class="gg-edge"/>`; }));
-    s.commits.forEach(c => { const [x, y] = pos[c.id]; g += `<circle cx="${x}" cy="${y}" r="9" class="gg-c${c.id === s.newest ? ' new' : ''}${c.parents.length > 1 ? ' merge' : ''}"><title>${esc(c.msg)}</title></circle><text x="${x}" y="${y + 24}" text-anchor="middle" class="gg-id">${esc(c.id)}</text>`; });
-    const seen = {};
-    Object.entries(s.branches).forEach(([b, id]) => { const [x, y] = pos[id]; const head = s.head === b, n = seen[id] = (seen[id] || 0) + 1;
-      g += `<text x="${x + 12}" y="${y - 12 - (n - 1) * 12}" class="gg-br${head ? ' head' : ''}">${head ? 'HEAD→' : ''}${esc(b)}</text>`; });
+    s.commits.forEach(c => { const [x, y] = pos[c.id]; g += `<circle cx="${x}" cy="${y}" r="9" class="gg-c${c.id === s.newest ? ' new' : ''}${c.parents.length > 1 ? ' merge' : ''}"><title>${esc(c.msg)}</title></circle><text x="${x}" y="${y + 25}" text-anchor="middle" class="gg-id">${esc(c.id)}</text>`; });
+    // branch labels: one pill per branch above its commit; the filled one is where you are
+    const placed = [];
+    Object.entries(s.branches).sort((a, b) => (b[0] === s.head) - (a[0] === s.head)).forEach(([b, id]) => {
+      const [x, y] = pos[id], head = s.head === b, w = b.length * 6.7 + 16, bx = Math.min(Math.max(2, x - w / 2), W - w - 2); let by = y - 34;
+      while (placed.some(r => Math.abs(r.y - by) < 21 && bx < r.x + r.w + 4 && r.x < bx + w + 4)) by -= 22;
+      if (by < 2) { by = y + 32; while (placed.some(r => Math.abs(r.y - by) < 21 && bx < r.x + r.w + 4 && r.x < bx + w + 4)) by += 22; }
+      placed.push({ x: bx, y: by, w });
+      g += `<g class="gg-br${head ? ' head' : ''}"><rect x="${bx}" y="${by}" width="${w}" height="19" rx="9.5"/><text x="${bx + w / 2}" y="${by + 13.2}" text-anchor="middle">${esc(b)}</text></g>`;
+    });
     stage.querySelector('.gg').innerHTML = g;
-    stage.querySelector('.gg-cmd').textContent = s.cmd ? '$ ' + s.cmd : '';
+    const cmd = stage.querySelector('.gg-cmd'); cmd.textContent = s.cmd ? '$ ' + s.cmd : ''; cmd.hidden = !s.cmd;
     stage.querySelector('.gg-note').textContent = L(s.note);
-    stage.querySelector('.gg-meta').textContent = `${L(T('step', 'étape'))} ${i + 1}/${steps.length}`;
+    stage.querySelector('.gg-meta').textContent = `${L(T('Step', 'Étape'))} ${i + 1} ${L(T('of', 'sur'))} ${steps.length}. ${L(T('The filled label is the branch you are on (HEAD).', 'L’étiquette pleine est la branche où vous êtes (HEAD).'))}`;
   };
   const off = onCtl(el, { back: () => { i = Math.max(0, i - 1); draw(); }, step: () => { i = Math.min(steps.length - 1, i + 1); draw(); }, reset: () => { i = 0; draw(); } });
   draw();

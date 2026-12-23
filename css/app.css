@@ -383,7 +383,7 @@ input[type=range]{accent-color:var(--accent);min-height:32px}
 @keyframes kbIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.kb-card{animation:none}}
 pre.code{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);overflow-x:auto;font:500 12.5px/1.5 var(--code);white-space:pre}
-p code,li code{font:500 0.9em var(--code);background:var(--surface);padding:1px 4px;border-radius:4px}
+p code,li code,.opt code,.pill code,legend code,td code{font:500 0.9em var(--code);overflow-wrap:anywhere;background:var(--surface);padding:1px 4px;border-radius:4px}
 /* cost scene */
 .co{display:flex;flex-direction:column;gap:10px}
 .co-r{display:grid;grid-template-columns:1fr auto;grid-template-areas:'l o' 'r r';gap:2px 8px;align-items:center}
@@ -422,11 +422,11 @@ p code,li code{font:500 0.9em var(--code);background:var(--surface);padding:1px 
 .gg-edge{fill:none;stroke:var(--muted);stroke-width:2}
 .gg-c{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
 .gg-c.new{fill:var(--accent)}
-.gg-c.merge{stroke-dasharray:3 2}
 .gg-id{font:500 10px var(--code);fill:var(--muted)}
-.gg-lane{font:500 10px var(--body);fill:var(--muted);}
-.gg-br{font:600 11px var(--code);fill:var(--ink)}
-.gg-br.head{fill:var(--accent)}
+.gg-br text{font:600 11px var(--code);fill:var(--ink)}
+.gg-br rect{fill:var(--raised);stroke:var(--line)}
+.gg-br.head rect{fill:var(--lamp);stroke:none}
+.gg-br.head text{fill:#101A3E}
 .gg-cmd{margin:0;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--ink);color:var(--bg);overflow-x:auto;white-space:pre}
 .gg-note{margin:0}
 
