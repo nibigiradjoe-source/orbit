@@ -457,7 +457,7 @@ function cost(el, sc, ctx) {
 /* ---------- trace: step through a Python program line by line (steps recorded from a real run) */
 function trace(el, sc, ctx) {
   const L = ctx.L, code = (typeof sc.code === 'string' ? sc.code : L(sc.code)).split('\n'), steps = sc.steps;
-  const stage = frame(el, ctx, `<ol class="tr-code mono">${code.map((ln, k) => `<li data-l="${k + 1}"><span>${esc(ln) || ' '}</span></li>`).join('')}</ol>
+  const stage = frame(el, ctx, `<ol class="tr-code mono" tabindex="0">${code.map((ln, k) => `<li data-l="${k + 1}"><span>${esc(ln) || ' '}</span></li>`).join('')}</ol>
     <div class="tr-side"><div><span class="eyebrow">${esc(L(T('Variables', 'Variables')))}</span><table class="tr-vars mono"><tbody></tbody></table></div>
     <div><span class="eyebrow">${esc(L(T('Output', 'Sortie')))}</span><pre class="tr-out mono"></pre></div></div>
     <p class="small mono muted tr-meta" aria-live="polite"></p>`,
@@ -518,14 +518,44 @@ function plot(el, sc, ctx) {
   const draw = () => {
     stage.querySelector('.cv').setAttribute('d', path(v));
     sc.params.forEach(q => { stage.querySelector(`[data-o="${q.k}"]`).textContent = v[q.k]; });
-    stage.querySelector('.pl-f').textContent = FORM[sc.fn](v);
+    stage.querySelector('.pl-f').innerHTML = (window.OrbitMath || (x => x))(esc(FORM[sc.fn](v).replace(/(^|[ (=])1(?=x)/g, '$1').replace(/ [+−] 0x(?![\d.])/g, '').replace(/ [+−] 0(?![\d.x])/g, '')));
   };
   const h = e => { const i = e.target.closest('[data-k]'); if (!i) return; v[i.dataset.k] = +i.value; draw(); };
   el.addEventListener('input', h); draw();
   return () => el.removeEventListener('input', h);
 }
 
-const SCENES = { trace, plot, tokens, temperature, context, agentloop, pipeline, structures, orbit3d, prism3d, grid, cpm, kanban, cost };
+/* ---------- gitgraph: a repository's history, step by step (states precomputed at build time) */
+function gitgraph(el, sc, ctx) {
+  const L = ctx.L, steps = sc.steps, DX = 46, DY = 40, X0 = 24, Y0 = 26;
+  const lanes = sc.lanes || ['main'];
+  const W = Math.max(320, X0 * 2 + DX * (Math.max(...steps.map(s => s.commits.length)) - 1)), H = Y0 + DY * lanes.length + 10;
+  const stage = frame(el, ctx, `<div class="gg-wrap" tabindex="0"><svg class="gg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L(sc.caption))}"></svg></div>
+    <p class="mono gg-cmd" aria-live="polite"></p><p class="small gg-note"></p>
+    <p class="small mono muted gg-meta"></p>`,
+    [{ id: 'back', label: T('Back', 'Retour') }, { id: 'step', label: T('Next step', 'Étape suivante') }, { id: 'reset', label: RESET }]);
+  let i = 0;
+  const draw = () => {
+    const s = steps[i], pos = {};
+    s.commits.forEach((c, k) => { pos[c.id] = [X0 + k * DX, Y0 + c.lane * DY]; });
+    let g = lanes.map((n, k) => `<text x="2" y="${Y0 + k * DY - 12}" class="gg-lane">${esc(n)}</text>`).join('');
+    s.commits.forEach(c => c.parents.forEach(p => { const [x1, y1] = pos[p], [x2, y2] = pos[c.id];
+      g += y1 === y2 ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="gg-edge"/>` : `<path d="M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}" class="gg-edge"/>`; }));
+    s.commits.forEach(c => { const [x, y] = pos[c.id]; g += `<circle cx="${x}" cy="${y}" r="9" class="gg-c${c.id === s.newest ? ' new' : ''}${c.parents.length > 1 ? ' merge' : ''}"><title>${esc(c.msg)}</title></circle><text x="${x}" y="${y + 24}" text-anchor="middle" class="gg-id">${esc(c.id)}</text>`; });
+    const seen = {};
+    Object.entries(s.branches).forEach(([b, id]) => { const [x, y] = pos[id]; const head = s.head === b, n = seen[id] = (seen[id] || 0) + 1;
+      g += `<text x="${x + 12}" y="${y - 12 - (n - 1) * 12}" class="gg-br${head ? ' head' : ''}">${head ? 'HEAD→' : ''}${esc(b)}</text>`; });
+    stage.querySelector('.gg').innerHTML = g;
+    stage.querySelector('.gg-cmd').textContent = s.cmd ? '$ ' + s.cmd : '';
+    stage.querySelector('.gg-note').textContent = L(s.note);
+    stage.querySelector('.gg-meta').textContent = `${L(T('step', 'étape'))} ${i + 1}/${steps.length}`;
+  };
+  const off = onCtl(el, { back: () => { i = Math.max(0, i - 1); draw(); }, step: () => { i = Math.min(steps.length - 1, i + 1); draw(); }, reset: () => { i = 0; draw(); } });
+  draw();
+  return off;
+}
+
+const SCENES = { gitgraph, trace, plot, tokens, temperature, context, agentloop, pipeline, structures, orbit3d, prism3d, grid, cpm, kanban, cost };
 window.OrbitScenes = {
   mount(el, sc, ctx) { const f = SCENES[sc.type]; if (!f) { el.textContent = ''; return () => {}; } try { return f(el, sc, ctx) || (() => {}); } catch (e) { el.textContent = ''; return () => {}; } },
   is3d: sc => ['orbit3d', 'prism3d'].includes(sc?.type),

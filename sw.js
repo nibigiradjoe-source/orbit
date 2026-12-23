@@ -1,15 +1,18 @@
-/* Orbit offline worker: precache the app and every course file; serve cache-first, refresh in the background. */
-const VERSION = 'orbit-v7';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/scenes.js', 'content/catalog.json', 'content/concepts.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'js/vendor/three.min.js'];
+/* Orbit offline worker. Everything is cached per version and served from the cache, so a visit costs no data.
+   Only the page itself is checked in the background; a new version of this file replaces the whole cache. */
+const VERSION = 'orbit-v8';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/sky.js', 'js/scenes.js', 'content/catalog.json', 'content/concepts.json', 'manifest.webmanifest',
+  'fonts/young-serif.woff2', 'fonts/atkinson-next.woff2', 'fonts/atkinson-next-ext.woff2', 'fonts/atkinson-mono.woff2', 'fonts/orbit-math.woff2',
+  'icons/favicon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'brand/orbit-wordmark-night.svg', 'js/vendor/three.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
-    await c.addAll(SHELL);
+    await c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })));
     try {
-      const cat = await (await fetch('content/catalog.json', { cache: 'no-cache' })).json();
+      const cat = await (await c.match('content/catalog.json')).json();
       const files = [...new Set(cat.courses.map(x => x.content).filter(Boolean))];
-      await c.addAll(files);
-    } catch (_) { /* courses cache on first open instead */ }
+      for (const f of files) await c.add(new Request(f, { cache: 'no-cache' })); // one at a time: kinder to a weak connection
+    } catch (_) { /* courses are cached when they are first opened instead */ }
     self.skipWaiting();
   })());
 });
@@ -18,13 +21,12 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
     const hit = await c.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()); return res; }).catch(() => null);
-    if (hit) { e.waitUntil(net); return hit; }
-    const res = await net;
-    return res || (req.mode === 'navigate' ? c.match('index.html') : new Response('', { status: 504 }));
+    if (hit) return hit;
+    try { const res = await fetch(req); if (res.ok) c.put(req, res.clone()); return res; }
+    catch (_) { return req.mode === 'navigate' ? (await c.match('index.html')) : new Response('', { status: 504 }); }
   })());
 });
