@@ -87,11 +87,13 @@ const KINDS = ['main', 'side', 'eve'];
 const REVIEW_STEPS = [1, 3, 7, 21, 60];
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const REDUCED = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)').matches : false;
-const PASS = 0.8;
+const PASS = 0.8, PASS_FINAL = 0.85; // topic and chapter exams 80%, course finals 85%, practical work 80%
+const passMark = kind => (kind === 'final' ? PASS_FINAL : PASS);
 
 /* ---------------------------------------------------------------- strings */
 const S = {
   en: {
+    nav_today: 'Dashboard', nav_university: 'My University', nav_roadmap: 'AI Master Pathway', nav_courses: 'Courses', nav_concepts: 'AI Concept Map', nav_lab: 'AI Laboratory', nav_exams: 'Exercises & Exams', nav_projects: 'Projects', nav_review: 'Revision Centre', nav_tutor: 'AI Tutor', nav_record: 'Academic Record', nav_certificates: 'Certificates', nav_schedule: 'Schedule', nav_prefs: 'Settings', nav_g1: 'Study', nav_g2: 'Practise', nav_g3: 'My record', tab_home: 'Home', tab_path: 'Pathway', tab_lab: 'Lab', tab_exams: 'Exams', tab_menu: 'Menu',
     tab_today: 'Today', tab_roadmap: 'Roadmap', tab_courses: 'Courses', tab_review: 'Review', tab_progress: 'Progress',
     synced: 'Synced', saving: 'Saving…', local: 'This device only', waiting: 'Connecting…', offline: 'Offline · saved here', syncerr: 'Sync failed',
     on_track: 'On track', behind: 'Behind', ahead: 'Ahead', days: 'days', day: 'day',
@@ -140,6 +142,7 @@ const S = {
     replan_title: 'Your new plan', replan_body: 'The AI path is now your main path, 22 h a week. Google Project Management and the business courses take 6 h, and evening tracks 4 h. It starts on 4 January 2027, after your break.', replan_ok: 'Got it', open_settings: 'Open Settings', both_lanes: 'Both lanes', lane: 'Lane'
   },
   fr: {
+    nav_today: 'Tableau de bord', nav_university: 'Mon université', nav_roadmap: 'Parcours maître IA', nav_courses: 'Cours', nav_concepts: 'Carte des concepts IA', nav_lab: 'Laboratoire IA', nav_exams: 'Exercices et examens', nav_projects: 'Projets', nav_review: 'Centre de révision', nav_tutor: 'Tuteur IA', nav_record: 'Dossier académique', nav_certificates: 'Certificats', nav_schedule: 'Emploi du temps', nav_prefs: 'Réglages', nav_g1: 'Étudier', nav_g2: 'S’entraîner', nav_g3: 'Mon dossier', tab_home: 'Accueil', tab_path: 'Parcours', tab_lab: 'Labo', tab_exams: 'Examens', tab_menu: 'Menu',
     tab_today: 'Aujourd’hui', tab_roadmap: 'Parcours', tab_courses: 'Cours', tab_review: 'Révision', tab_progress: 'Progrès',
     synced: 'Synchronisé', saving: 'Enregistrement…', local: 'Cet appareil seulement', waiting: 'Connexion…', offline: 'Hors ligne · gardé ici', syncerr: 'Échec de synchro',
     on_track: 'Dans les temps', behind: 'En retard', ahead: 'En avance', days: 'jours', day: 'jour',
@@ -203,7 +206,7 @@ const today = () => ymd(new Date());
 const dow = s => DAYS[(pd(s).getDay() + 6) % 7];
 const mondayOf = s => addDays(s, -((pd(s).getDay() + 6) % 7));
 const diffDays = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
-const inBreak = s => BREAKS.some(([a, b]) => s >= a && s <= b);
+const inBreak = s => BREAKS.some(([a, b]) => s >= a && s <= b) || (state.settings.pauses || []).some(([a, b]) => s >= a && s <= (b || '9999'));
 const fmtDate = (s, withYear = true) => s ? pd(s).toLocaleDateString(lang() === 'fr' ? 'fr-FR' : 'en-GB', withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) : '—';
 const fmtH = h => (Math.round(h * 10) / 10).toLocaleString(lang() === 'fr' ? 'fr-FR' : 'en-GB');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -260,11 +263,15 @@ const store = {
 const blank = () => ({
   settings: { v: SETTINGS_V, lang: 'en', name: 'Joe Ryan Nibigira', start: PLAN_START, optional: false, saver: false, theme: 'night', slots: clone(DEFAULT_SLOTS), replanSeen: false, updatedAt: 0 },
   progress: { v: 1, lessons: {}, exams: {}, weekly: {}, teach: {}, updatedAt: 0 },
-  activity: { v: 1, logs: {}, reviews: {}, days: {}, mistakes: {}, updatedAt: 0 }
+  activity: { v: 1, logs: {}, reviews: {}, days: {}, mistakes: {}, updatedAt: 0 },
+  // work: exam history, tasks, projects, skill estimates. labs: saved experiments.
+  work: { v: 1, attempts: {}, tasks: {}, projects: {}, skill: {}, open: {}, ext: {}, updatedAt: 0 },
+  labs: { v: 1, items: {}, updatedAt: 0 }
 });
+const DOCS = ['settings', 'progress', 'activity', 'work', 'labs'];
 let state = blank();
 const cached = store.get('orbit-state');
-if (cached && cached.settings) { const b = blank(); state = { settings: { ...b.settings, ...cached.settings }, progress: { ...b.progress, ...cached.progress }, activity: { ...b.activity, ...cached.activity } }; }
+if (cached && cached.settings) { const b = blank(); state = Object.fromEntries(DOCS.map(n => [n, { ...b[n], ...cached[n] }])); }
 // v1 -> v2: the re-plan moves to 32 h a week across three kinds of slot (AI path, business lane, evening).
 function migrateSettings(s) {
   if (!s || (s.v || 1) >= SETTINGS_V) return false;
@@ -273,7 +280,16 @@ function migrateSettings(s) {
 }
 if (migrateSettings(state.settings)) store.set('orbit-state', state);
 
+const newest = (a, b) => { const o = { ...(a || {}) }; for (const [k, v] of Object.entries(b || {})) { const x = o[k]; o[k] = !x || (v?.at || 0) > (x.at || 0) ? v : x; } return o; };
 const merge = {
+  work(a, b) {
+    const out = { v: 1, updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0) };
+    for (const k of ['attempts', 'projects', 'skill', 'open', 'ext']) out[k] = newest(a[k], b[k]);
+    out.tasks = { ...(a.tasks || {}) };
+    for (const [k, v] of Object.entries(b.tasks || {})) { const x = out.tasks[k]; if (!x) { out.tasks[k] = v; continue; } const l = (v.at || 0) > (x.at || 0) ? v : x; out.tasks[k] = { ...l, best: Math.max(x.best || 0, v.best || 0), n: Math.max(x.n || 0, v.n || 0), passedAt: [x.passedAt, v.passedAt].filter(Boolean).sort()[0] || null }; }
+    return out;
+  },
+  labs(a, b) { return { v: 1, items: newest(a.items, b.items), updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0) }; },
   settings(a, b) { return (b?.updatedAt || 0) > (a?.updatedAt || 0) ? b : a; },
   progress(a, b) {
     const out = { v: 1, lessons: { ...a.lessons }, exams: { ...a.exams }, weekly: { ...a.weekly }, updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0) };
@@ -341,13 +357,13 @@ async function startSync() {
   if (!db || !id) { setSync('local'); render(); return; }
   sync.db = db; sync.uid = id;
   const timeout = setTimeout(() => { if (!sync.gotLive) setSync('off'); }, 10000);
-  for (const name of ['settings', 'progress', 'activity']) {
+  for (const name of DOCS) {
     const ref = db.doc(`data/users/${id}/${name}`);
     sync.refs[name] = ref;
     ref.onSnapshot(snap => {
       if (!snap.metadata.fromCache) { sync.gotLive = true; clearTimeout(timeout); }
       if (snap.metadata.hasPendingWrites) return;
-      const remote = snap.exists ? snap.data() : null;
+      const remote = snap.exists ? { ...blank()[name], ...snap.data() } : null;
       if (!remote) { if (!snap.metadata.fromCache) writeDoc(name); return; }
       const merged = merge[name](state[name], clone(remote));
       if (name === 'settings') migrateSettings(merged);
@@ -362,7 +378,8 @@ async function startSync() {
 }
 
 /* ---------------------------------------------------------------- schedule engine */
-function slotsFor(dateStr) { return (state.settings.slots[dow(dateStr)] || []).slice().sort((a, b) => a.t.localeCompare(b.t)); }
+// the weekly pattern, plus sessions moved to this date, minus sessions moved away
+function slotsFor(dateStr) { const mv = state.settings.moves || {}; return (state.settings.slots[dow(dateStr)] || []).filter(x => !(mv[`${dateStr}|${x.t}`])).concat(Object.values(mv).filter(m => m.to === dateStr).map(m => ({ k: m.k, t: m.t, m: m.m, moved: true }))).sort((a, b) => a.t.localeCompare(b.t)); }
 function laneMin(dateStr, lane) { return inBreak(dateStr) ? 0 : slotsFor(dateStr).filter(s => s.k === lane).reduce((a, s) => a + (+s.m || 0), 0); }
 function mainMin(dateStr) { return laneMin(dateStr, 'main'); }
 function weekMin(kind) { return DAYS.reduce((a, d) => a + (state.settings.slots[d] || []).filter(s => s.k === kind).reduce((x, s) => x + (+s.m || 0), 0), 0); }
@@ -465,8 +482,17 @@ function allLessons(courseId) {
 const lessonDone = id => !!state.progress.lessons[id];
 const examRec = id => state.progress.exams[id];
 const examPassed = id => !!examRec(id)?.passedAt;
+let uni = null; // schools, programmes, course sheets
+async function loadUni() { if (uni) return uni; try { uni = await (await fetch('content/university.json', { cache: 'no-cache' })).json(); } catch { uni = null; } return uni; }
+const sheetOf = id => uni?.courses?.[id] || {};
+const courseDone = id => { const c = content[id]; if (state.work.ext[id] && !state.work.ext[id].del) return true; return examPassed(`${id}-final`) && (!c?.practical || examPassed(`${id}-practical`)); };
+const missingPrereqs = id => (sheetOf(id).pre || []).filter(p => !courseDone(p));
+const courseStarted = id => Object.keys(state.progress.lessons).some(k => k.startsWith(`${id}-`)) || Object.keys(state.progress.exams).some(k => k.startsWith(`${id}-`));
+// A course opens when its prerequisites are finished, when it was already started, or when Joe chooses to open it anyway.
+const courseLocked = id => missingPrereqs(id).length > 0 && !courseStarted(id) && !state.work.open[id];
 function moduleUnlocked(course, idx) {
-  if (idx === 0) return true;
+  if (courseLocked(course.id)) return false;
+  if (idx === 0 || examPassed(`${course.id}-final`)) return true;
   const cc = content[course.id];
   const prev = course.modules[idx - 1];
   if (!cc?.modules?.[prev.id]) return false;
@@ -499,6 +525,18 @@ function questionById(qid) {
   }
   return null;
 }
+// closed formats: multiple choice, true or false (two options), a number with a tolerance, a short text
+const norm = x => String(x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`"“”«»]/g, "'").replace(/\s+/g, ' ').trim();
+const toNum = x => { const m = String(x ?? '').replace(/\s/g, '').replace(',', '.').replace('−', '-').match(/^(-?[\d.]+(?:e-?\d+)?)(?:\/(-?[\d.]+))?%?$/i); return m ? +m[1] / (m[2] ? +m[2] : 1) : NaN; };
+function isRight(q, a) {
+  if (a == null || a === '') return false;
+  if (q.type === 'num') { const v = toNum(a); return Number.isFinite(v) && Math.abs(v - q.answer) <= (q.tol ?? Math.max(1e-9, Math.abs(q.answer) * 0.005)); }
+  if (q.type === 'short') { const v = norm(a); return (q.accept || []).some(x => x.startsWith('/') ? new RegExp(x.slice(1, -1), 'i').test(v) : norm(x) === v); }
+  return a === q.answer;
+}
+// running estimate of how well each lesson is known: recent answers count most
+function noteSkill(lessonId, ok) { const sk = state.work.skill, x = sk[lessonId] || { r: 0.5, n: 0 }; const w = Math.max(0.22, 1 / (x.n + 1.5)); sk[lessonId] = { r: +(x.r * (1 - w) + (ok ? 1 : 0) * w).toFixed(3), n: x.n + 1, at: Date.now() }; clearTimeout(noteSkill.t); noteSkill.t = setTimeout(() => persist('work'), 400); }
+function addAttempt(o) { state.work.attempts[uid()] = { at: Date.now(), ...o }; persist('work'); }
 function noteMistake(qid, wrong) {
   const m = state.activity.mistakes || (state.activity.mistakes = {});
   if (wrong) m[qid] = { n: (m[qid]?.n || 0) + 1, at: Date.now(), fixed: false };
@@ -544,6 +582,7 @@ const ui = { answers: {}, practice: {}, exam: null, review: null, slotsDraft: nu
 const viewEl = () => $('#view');
 
 /* ---------------------------------------------------------------- router */
+const registry = { views: {}, actions: {}, match: [], after: {}, tabs: {} };
 const ROUTES = ['today', 'roadmap', 'courses', 'review', 'progress', 'prefs', 'weekly', 'concepts'];
 function route() {
   const h = (location.hash || '#today').slice(1);
@@ -553,13 +592,15 @@ function route() {
   if ((m = h.match(/^lesson-([a-z0-9-]+)$/))) return { name: 'lesson', id: m[1] };
   if ((m = h.match(/^exam-([a-z0-9-]+)$/))) return { name: 'exam', id: m[1] };
   if ((m = h.match(/^cert-([a-z0-9]+)$/))) return { name: 'cert', id: m[1] };
+  if (registry.views[h]) return { name: h };
+  for (const [re, name] of registry.match) if ((m = h.match(re))) return { name, id: m[1] };
   return { name: 'today' };
 }
 async function render(anim = false) {
-  await loadCatalog().catch(() => null);
+  await Promise.all([loadCatalog().catch(() => null), loadUni()]);
   const r = route();
-  const tab = { course: 'courses', lesson: 'courses', exam: 'courses', concepts: 'courses', cert: 'progress', weekly: 'progress', prefs: '' }[r.name] ?? r.name;
-  document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const tab = { course: 'courses', lesson: 'courses', exam: 'exams', cert: 'certificates', weekly: 'schedule', progress: 'record' }[r.name] ?? registry.tabs[r.name] ?? r.name;
+  document.querySelectorAll('.tabs a, .side a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   $('#lang').textContent = lang() === 'fr' ? 'EN' : 'FR';
   document.documentElement.lang = lang();
@@ -571,24 +612,27 @@ async function render(anim = false) {
     await loadConcepts();
     (concepts?.groups || []).forEach(g => g.items.forEach(it => need.add(it.where.course || (it.where.lesson || '').split('-')[0])));
   }
-  if (['today', 'lesson', 'exam'].includes(r.name)) await loadConcepts().catch(() => null);
+  if (!['roadmap', 'prefs', 'weekly', 'review'].includes(r.name)) await loadConcepts().catch(() => null);
+  if (r.name === 'course') (sheetOf(r.id).pre || []).forEach(p => need.add(p));
+  if (registry.needAll?.(r)) (catalog?.courses || []).filter(c => c.content).forEach(c => need.add(c.id));
   await Promise.all([...need].filter(Boolean).map(loadCourse));
-  const views = { today: vToday, roadmap: vRoadmap, courses: vCourses, course: vCourse, lesson: vLesson, exam: vExam, review: vReview, progress: vProgress, weekly: vWeekly, prefs: vSettings, cert: vCert, concepts: vConcepts };
+  const views = { today: vToday, roadmap: vRoadmap, courses: vCourses, course: vCourse, lesson: vLesson, exam: vExam, review: vReview, progress: vProgress, weekly: vWeekly, prefs: vSettings, cert: vCert, concepts: vConcepts, ...registry.views };
+  if (registry.before) await registry.before(r);
   cleanupScenes();
   if (r.name === 'concepts') await loadSky().catch(() => {});
   applyTheme();
   document.body.dataset.route = r.name;
-  document.body.toggleAttribute('data-wide', ['roadmap', 'concepts'].includes(r.name));
+  document.body.toggleAttribute('data-wide', ['roadmap', 'concepts', 'lab-open', 'record', 'tutor', 'projects'].includes(r.name));
   viewEl().innerHTML = views[r.name](r);
   if (anim && !REDUCED) { const v = viewEl(); v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); }
-  mountScenes(); mountSky();
+  mountScenes(); mountSky(); registry.after[r.name]?.(r);
+  document.querySelectorAll('[data-run]').forEach(h => { const l = findLesson(h.dataset.run)?.lesson; if (l && window.Orbit.py) window.Orbit.py.runner(h, { code: l.deep.run.code, inputs: l.deep.run.inputs ?? null, label: L(l.title), limit: 30 }); });
   if (r.name === 'lesson') wireLessonExtras(r.id);
-  const due = dueReviews().length, b = $('#due-badge');
-  b.hidden = !due; b.textContent = due;
+  const due = dueReviews().length; for (const b of [$('#due-badge'), $('#due-badge2')]) { b.hidden = !due; b.textContent = due; }
   setSync(sync.mode);
   if (r.name === 'today') tickTimer();
 }
-function softRender() { const r = route().name; if (!['lesson', 'exam', 'review', 'prefs', 'weekly'].includes(r)) render(); }
+function softRender() { const r = route().name; if (!['lesson', 'exam', 'review', 'prefs', 'weekly'].includes(r) && !registry.quiet?.includes(r)) render(); }
 window.addEventListener('hashchange', () => { const n = route().name; if (n === 'review') ui.review = null; if (n === 'prefs') ui.slotsDraft = null; if (n === 'weekly') ui.weeklyDraft = null; render(true).then(() => { window.scrollTo(0, 0); viewEl().focus({ preventScroll: true }); }); });
 
 /* ---------------------------------------------------------------- shared view parts */
@@ -625,7 +669,7 @@ function statusLineFor(pos) {
 // which constellation hangs over the lake: the one you are lighting, else the one with the most stars ready to learn
 function heroSky() {
   if (!concepts) return { group: 'llm', lit: [] };
-  const rank = concepts.groups.map(g => { const st = g.items.map(conceptState), n = x => st.filter(y => y === x).length; return { id: g.id, lit: st.map(x => x === 'lit'), full: n('lit') === st.length, a: n('lit') + n('started'), r: n('ready') }; });
+  const rank = concepts.groups.map(g => { const st = g.items.map(conceptState), n = x => st.filter(y => y === x).length; return { id: g.id, lit: st.map(isLit), full: st.every(isLit), a: st.filter(isLit).length + n('started') + n('pending'), r: n('ready') }; });
   const open = rank.filter(x => !x.full), pick = (open.length ? open : rank).sort((x, y) => (y.a - x.a) || (y.r - x.r))[0];
   return { group: pick.id, lit: pick.lit };
 }
@@ -692,6 +736,7 @@ function vToday() {
     <a class="stat" href="#review"><b>${due}</b><span>${esc(due === 1 ? LX('question to review', 'question à réviser') : t('reviews_due'))}</span></a>
     <a class="stat" href="#progress"><b>${streak()}</b><span>${esc(LX('days in a row', 'jours d’affilée'))}</span></a>
   </section>
+  ${registry.dash?.() || ''}
   ${dow(now) === 'sun' ? `<section class="card"><h2>${esc(t('sunday_title'))}</h2><div><a class="btn" href="#weekly">${esc(t('sunday_open'))}</a></div></section>` : ''}
   ${nf ? `<section class="card extra"><h2>${esc(LX('A free certificate you can earn now', 'Un certificat gratuit à obtenir maintenant'))}</h2><div class="stack"><b>${tx(nf.it.t)}</b>${metaLine([esc(nf.it.provider), esc(nf.it.mins)])}<p class="muted small">${tx(nf.it.cred)}</p></div><div class="row"><a class="btn" href="${esc(nf.it.url)}" target="_blank" rel="noopener">${esc(LX('Open the course', 'Ouvrir le cours'))}</a><a class="link" href="#course-${nf.c.id}">${esc(LX('See all 11', 'Voir les 11'))}</a></div></section>` : ''}
   </div></div>`;
@@ -756,24 +801,36 @@ function vCourses() {
   ${catalog.courses.filter(c => c.kind === 'bonus').map(c => { const n = (c.items || []).length, d = (c.items || []).filter(it => freeDone(c, it)).length; return sect(LX('Free certificates', 'Certificats gratuits'), `<a class="item" href="#course-${c.id}"><span class="grow"><span class="t">${esc(LX('11 short courses that end with a badge or certificate', '11 cours courts qui finissent par un badge ou un certificat'))}</span><span class="s">${d} ${esc(t('of'))} ${n} ${esc(LX('done', 'faits'))}</span></span></a>`); }).join('')}`;
 }
 /* concept map: 64 ideas, each tied to the lesson or module that teaches it */
+// how much of a lesson is probably still remembered: each review question fades with time since it was last seen
+function retention(lessonId) {
+  const f = findLesson(lessonId); if (!f) return 1;
+  const rs = (f.lesson.quiz || []).map(q => state.activity.reviews[`${lessonId}-${q.id}`]).filter(Boolean); if (!rs.length) return 1;
+  return rs.reduce((a, r) => a + Math.pow(0.9, (Date.now() - (r.at || Date.now())) / 864e5 / Math.max(1, ivlOf(r))), 0) / rs.length;
+}
+const openMistakes = lessonId => { const f = findLesson(lessonId); if (!f) return 0; const m = state.activity.mistakes || {}, ex = content[f.course.id]?.modules?.[f.module.id]?.exam?.questions || []; return (f.lesson.quiz || []).filter(q => m[`${lessonId}-${q.id}`] && !m[`${lessonId}-${q.id}`].fixed).length + ex.filter(q => q.lesson === lessonId && m[`${f.course.id}-${f.module.id}-${q.id}`] && !m[`${f.course.id}-${f.module.id}-${q.id}`].fixed).length; };
+const slipping = lessonId => { const sk = state.work.skill[lessonId]; return retention(lessonId) < 0.5 || openMistakes(lessonId) >= 3 || (sk && sk.n >= 6 && sk.r < 0.5); };
+/* lit = mastered (assessment passed with 80%), revise = mastered but fading, pending = lesson done but its assessment is not passed yet,
+   started = learning, ready = not started, later = not started and not written yet */
 function conceptState(it) {
   const w = it.where;
   if (w.lesson) {
-    const rec = state.progress.lessons[w.lesson];
-    if (rec && (rec.score || 0) >= PASS) return 'lit';
-    if (rec) return 'started';
-    const f = findLesson(w.lesson);
+    const rec = state.progress.lessons[w.lesson], f = findLesson(w.lesson), exOk = f && examPassed(`${f.course.id}-${f.module.id}`);
+    if ((rec && (rec.score || 0) >= PASS) || (rec && exOk)) return slipping(w.lesson) ? 'revise' : 'lit';
+    if (rec) return 'pending';
+    if (f && modLessons(content[f.course.id], f.module.id).some(l => lessonDone(l.id))) return 'started';
     return f && moduleUnlocked(f.course, f.course.modules.indexOf(f.module)) ? 'ready' : 'later';
   }
-  if (examPassed(`${w.course}-${w.module}`)) return 'lit';
   const ls = modLessons(content[w.course], w.module);
+  if (examPassed(`${w.course}-${w.module}`)) return ls.length && ls.filter(l => slipping(l.id)).length >= ls.length / 2 ? 'revise' : 'lit';
+  if (ls.length && ls.every(l => lessonDone(l.id))) return 'pending';
   if (ls.some(l => lessonDone(l.id))) return 'started';
   return ls.length ? 'ready' : 'later';
 }
+const isLit = x => x === 'lit' || x === 'revise';
 function conceptCounts() {
   if (!concepts) return null;
   const all = concepts.groups.flatMap(g => g.items);
-  return { total: all.length, lit: all.filter(it => conceptState(it) === 'lit').length };
+  return { total: all.length, lit: all.filter(it => isLit(conceptState(it))).length };
 }
 function conceptWhere(it) {
   const w = it.where;
@@ -784,17 +841,17 @@ function conceptWhere(it) {
 function vConcepts() {
   if (!concepts) return `<p class="empty">${esc(LX('The concept map did not load. Check your connection and reopen this page.', 'La carte des concepts ne s’est pas chargée. Vérifiez la connexion et rouvrez cette page.'))}</p>`;
   const cm = conceptCounts(), sk = ui.sky ||= { g: null, i: -1 };
-  const label = { lit: t('st_lit'), started: t('st_started'), ready: t('st_ready'), later: t('st_later') };
+  const label = { lit: LX('Mastered', 'Maîtrisé'), revise: LX('Needs revision', 'À réviser'), pending: LX('Assessment pending', 'Évaluation à passer'), started: LX('Learning', 'En cours'), ready: LX('Not started', 'Pas commencé'), later: LX('Not started, lessons not written yet', 'Pas commencé, leçons pas encore écrites') };
   const cons = id => window.OrbitSky?.consOf(id);
   const row = (g, it, i) => { const s = conceptState(it), w = conceptWhere(it), pick = sk.g === g.id && sk.i === i; return `<a class="item${pick ? ' pick' : ''}" id="star-${g.id}-${i}" href="${esc(w.href)}"><span class="star ${s}"><i></i></span><span class="grow"><span class="t">${tx(it.name)}</span><span class="s">${tx(it.desc)}</span><span class="s"><span class="sp">${esc(label[s])}</span><span>${esc(w.label)}</span></span></span></a>`; };
   const shown = sk.g ? concepts.groups.filter(g => g.id === sk.g) : concepts.groups;
-  const groups = shown.map(g => { const n = g.items.filter(it => conceptState(it) === 'lit').length, c = cons(g.id);
+  const groups = shown.map(g => { const n = g.items.filter(it => isLit(conceptState(it))).length, c = cons(g.id);
     return `<section class="card"><div class="section-title"><h2>${tx(g.title)}</h2><span class="muted small">${n} ${esc(t('of'))} ${g.items.length}</span></div>${c ? `<p class="muted">${esc(L(c.name))}. ${esc(L(c.tip))}</p>` : ''}<div class="list">${g.items.map((it, i) => row(g, it, i)).join('')}</div></section>`; }).join('');
   return `<section class="stack"><h1>${esc(t('concepts_title'))}</h1><p class="muted" style="max-width:62ch">${esc(t('concepts_lead'))}</p></section>
   <div class="split"><div class="stick card">
     <div class="sky-wrap${sk.g ? ' zoom' : ''}"><canvas data-sky role="img" aria-label="${esc(`${t('concepts_title')}: ${cm.lit} ${t('of')} ${cm.total}`)}"></canvas></div>
     <div class="sky-chips" role="group" aria-label="${esc(LX('Constellations', 'Constellations'))}"><button data-action="sky" data-g="" aria-pressed="${!sk.g}">${esc(LX('Whole sky', 'Tout le ciel'))}</button>${concepts.groups.map(g => `<button data-action="sky" data-g="${g.id}" aria-pressed="${sk.g === g.id}">${esc(cons(g.id) ? L(cons(g.id).name) : L(g.title))}</button>`).join('')}</div>
-    <div class="sky-key"><span><span class="star lit"><i></i></span>${esc(label.lit)}</span><span><span class="star started"><i></i></span>${esc(label.started)}</span><span><span class="star ready"><i></i></span>${esc(label.ready)}</span><span><span class="star later"><i></i></span>${esc(label.later)}</span></div>
+    <div class="sky-key">${['lit', 'revise', 'pending', 'started', 'ready'].map(k => `<span><span class="star ${k}"><i></i></span>${esc(label[k])}</span>`).join('')}</div>
   </div><div class="stack" style="gap:44px">${groups}<p class="note">${tx(concepts.credit)}</p></div></div>`;
 }
 const freeKey = (c, it) => `${c.id}-${it.id}`;
@@ -833,7 +890,7 @@ function vCourse(r) {
     const ready = unlocked && ls.every(l => lessonDone(l.id));
     const examHtml = hasExam ? (ready
       ? `<a class="item" href="#exam-${exId}"><span class="mark ${ex?.passedAt ? 'done' : 'now'}"></span><span class="grow"><span class="t">${esc(t('module_exam'))}</span><span class="s">${ex ? `${esc(t('best'))} ${Math.round(ex.best * 100)}%` : esc(LX('Pass with 80%', 'À réussir avec 80 %'))}</span></span></a>`
-      : `<div class="item"><span class="mark lock"></span><span class="grow"><span class="t muted" style="font-weight:400">${esc(t('module_exam'))}</span>${unlocked ? `<span class="s">${esc(LX('Opens when the lessons are done', 'S’ouvre quand les leçons sont faites'))}</span>` : ''}</span></div>`) : '';
+      : `<div class="item"><span class="mark lock"></span><span class="grow"><span class="t muted" style="font-weight:400">${esc(t('module_exam'))}</span>${unlocked ? `<span class="s">${esc(LX('Opens when the lessons are done.', 'S’ouvre quand les leçons sont faites.'))} <a class="link" style="min-height:0;font-weight:500" href="#exam-${exId}">${esc(LX('Already know this? Take the exam now', 'Vous connaissez déjà ? Passer l’examen maintenant'))}</a></span>` : ''}</span></div>`) : '';
     const mast = masteryOf(c, m);
     return `<section class="card"><div class="section-title"><h2>${/^[A-Z]?\d+ · |^C\d/.test(L(m.title)) ? nodot(m.title, LX(': ', ' : ')) : `${i + 1}. ${tx(m.title)}`}</h2>${ex?.passedAt ? `<span class="pill good">${esc(t('passed'))}</span>` : !unlocked && ls.length ? `<span class="pill plain">${esc(t('locked'))}</span>` : ''}</div>
       ${m.pairs ? `<p class="small muted">${esc(LX('Study with', 'À étudier avec'))} ${nodot(m.pairs)}</p>` : ''}
@@ -845,14 +902,15 @@ function vCourse(r) {
   <nav class="crumbs"><a href="#courses">${esc(t('tab_courses'))}</a></nav>
   <section class="card"><h1>${tx(c.title)}</h1>
     ${metaLine([esc(c.code), step ? `${esc(L(LANES[laneOf(step)]))}, ${esc(t('step').toLowerCase())} ${esc(step.n.replace(/^0/, ''))}` : '', step?.h ? `${fmtH(step.h)} h` : '', st.total ? (st.done ? `${st.done} ${esc(t('of'))} ${st.total} ${esc(t('lessons'))}` : `${st.total} ${esc(t('lessons'))}`) : ''])}
-    <p style="font-size:18px">${tx(c.objective)}</p>
+    <p style="font-size:18px">${tx(sheetOf(c.id).desc || c.objective)}</p>
     ${st.done ? `<div class="bar" aria-hidden="true"><i style="width:${Math.round(st.done / st.total * 100)}%"></i></div>` : ''}
     ${nl ? `<div><a class="btn primary" href="#lesson-${esc(nl.lesson.id)}">${esc(st.done ? LX('Continue', 'Continuer') : LX('Start the first lesson', 'Commencer la première leçon'))}</a></div>` : ''}
     ${!st.total ? `<p class="replan">${esc(LX('Orbit’s own lessons for this course are on the way. The modules below follow the real course, which you can already open.', 'Les leçons Orbit de ce cours arrivent. Les modules ci-dessous suivent le vrai cours, que vous pouvez déjà ouvrir.'))}</p>` : ''}
   </section>
+  ${registry.courseHead?.(c) || ''}
   ${mods}
   ${fin || (cc?.mocks || []).length ? `<section class="card"><h2>${esc(t('final_exam'))}</h2>
-    ${fin ? (allMods ? `<div class="row"><a class="btn primary" href="#exam-${c.id}-final">${esc(finRec ? t('retake') : t('take_exam'))}</a>${finRec?.passedAt ? `<a class="btn" href="#cert-${c.id}">${esc(t('cert_ready'))}</a>` : ''}</div>` : `<p class="muted">${esc(t('unlock_final'))}</p>`) : ''}
+    ${fin ? (allMods ? `<div class="row"><a class="btn primary" href="#exam-${c.id}-final">${esc(finRec ? t('retake') : t('take_exam'))}</a>${courseDone(c.id) && finRec?.passedAt ? `<a class="btn" href="#cert-${c.id}">${esc(t('cert_ready'))}</a>` : ''}</div>${cc.practical ? registry.practicalRow?.(c, cc.practical) || '' : ''}` : `<p class="muted">${esc(t('unlock_final'))}</p>`) : ''}
     ${(cc?.mocks || []).length ? `<div class="list">${cc.mocks.map(mk => `<a class="item" href="#exam-${c.id}-${mk.id}"><span class="grow"><span class="t">${tx(mk.title)}</span><span class="s"><span class="sp">${mk.questions.length} questions</span>${mk.limit ? `<span>${mk.limit} ${esc(t('minutes'))}</span>` : ''}</span></span></a>`).join('')}</div>` : ''}</section>` : ''}
   <section class="card"><h2>${esc(LX('The real course', 'Le vrai cours'))}</h2><dl class="facts"><div><dt>${esc(LX('Study it at', 'À suivre sur'))}</dt><dd>${realLink(c)}</dd></div><div><dt>${esc(t('certificate'))}</dt><dd>${tx(c.real?.cert)}</dd></div></dl><p class="note">${esc(t('honour'))}</p></section>`;
 }
@@ -860,6 +918,11 @@ function vCourse(r) {
 function qHTML(key, q, mode, chosen, reveal) {
   // mode: 'instant' shows feedback as soon as chosen; 'exam' only marks selection; 'result' shows all.
   const showFb = (mode === 'instant' && chosen != null) || mode === 'result';
+  if (q.type === 'num' || q.type === 'short') {
+    const ok = isRight(q, chosen), ans = q.type === 'num' ? (q.show ?? String(q.answer)) : L(q.model || q.accept[0]);
+    return `<div class="q" data-qwrap="${esc(key)}"><div class="qtext">${md(q.q)}</div><label class="field typed"><span class="muted">${esc(t('your_answer'))}</span><input type="text" ${q.type === 'num' ? 'inputmode="decimal"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" data-action="type-ans" data-key="${esc(key)}" value="${esc(chosen ?? '')}" ${showFb ? 'disabled' : ''}></label>
+      ${showFb ? `<div class="why ${ok ? 'good' : 'bad'}"><b>${esc(ok ? t('correct') : t('incorrect'))}</b>${ok ? '' : `<p>${esc(LX('Answer:', 'Réponse :'))} ${ms(esc(ans))}</p>`}${md(q.why)}</div>` : ''}</div>`;
+  }
   const opts = (q.options || []).map((o, i) => {
     let cls = '';
     if (showFb) { if (i === q.answer) cls = 'right'; else if (i === chosen) cls = 'wrong'; } else if (i === chosen) cls = 'sel';
@@ -882,21 +945,30 @@ function vLesson(r) {
   const f = findLesson(r.id);
   if (!f) return `<p class="empty">${esc(LX('This lesson is not written yet.', 'Cette leçon n’est pas encore écrite.'))} <a href="#courses">${esc(LX('See all courses', 'Voir tous les cours'))}</a></p>`;
   const { course: c, module: m, lesson: l, index, list } = f;
-  if (!moduleUnlocked(c, c.modules.indexOf(m))) return `<nav class="crumbs"><a href="#course-${c.id}">${esc(c.code)}</a></nav><section class="card"><h1>${tx(l.title)}</h1><p>${esc(t('pass_prev'))}</p><div><a class="btn primary" href="#course-${c.id}">${esc(t('back_course'))}</a></div></section>`;
+  if (!moduleUnlocked(c, c.modules.indexOf(m))) return `<nav class="crumbs"><a href="#course-${c.id}">${esc(c.code)}</a></nav><section class="card"><h1>${tx(l.title)}</h1><p>${esc(courseLocked(c.id) ? LX('This course opens after its prerequisites. The course page shows what is missing.', 'Ce cours s’ouvre après ses prérequis. La page du cours montre ce qui manque.') : t('pass_prev'))}</p><div><a class="btn primary" href="#course-${c.id}">${esc(t('back_course'))}</a></div></section>`;
   const levels = ['easy', 'medium', 'hard'], quizAnswered = (l.quiz || []).every(q => ui.answers[`${l.id}-${q.id}`] != null);
-  const rec = state.progress.lessons[l.id], nextL = list[index + 1];
+  const rec = state.progress.lessons[l.id], nextL = list[index + 1], dp = l.deep || {};
   const block = (h, body) => `<section class="block"><h2 class="label">${esc(h)}</h2>${body}</section>`;
   return `<div class="readbar" aria-hidden="true"></div>
   <nav class="crumbs"><a href="#course-${c.id}">${esc(c.code)}</a><span>${nodot(m.title, LX(': ', ' : '))}</span></nav>
   <article class="card lesson">
     <header><h1>${tx(l.title)}</h1>${metaLine([`${esc(t('lesson'))} ${index + 1} ${esc(t('of_total'))} ${list.length}`, `${l.minutes} ${esc(t('minutes'))}`, rec ? `<span class="pill good">${esc(LX('Finished', 'Terminée'))}, ${Math.round((rec.score || 0) * 100)}%</span>` : ''])}${l.pairs ? `<p class="small muted">${esc(LX('Study with', 'À étudier avec'))} ${nodot(l.pairs)}</p>` : ''}${frNote(l.core)}</header>
+    ${dp.goals ? `<section class="goals"><h2 class="label">${esc(LX('After this lesson you can', 'Après cette leçon, vous saurez'))}</h2><ul class="plain">${dp.goals.map(g => `<li>${inline(L(g))}</li>`).join('')}</ul>${dp.before ? `<p class="small muted">${esc(LX('You need:', 'Il vous faut :'))} ${dp.before.map(b => { const x = findLesson(b); return x ? `<a href="#lesson-${b}">${tx(x.lesson.title)}</a>` : ''; }).filter(Boolean).join(', ')}</p>` : ''}</section>` : ''}
     <div class="hook prose">${md(l.hook)}</div>
     ${block(t('core'), `<div class="prose">${md(l.core)}</div>`)}
     ${sceneHTML(l)}
+    ${(dp.detail || []).map(d => block(L(d.h), `<div class="prose">${md(d.b)}</div>`)).join('')}
     ${block(t('analogy'), `<div class="analogy prose">${md(l.analogy)}</div>`)}
     ${block(t('example'), `<div class="prose">${md(l.example)}</div>`)}
+    ${dp.run ? block(LX('Run it yourself', 'Lancez-le vous-même'), `<p class="muted">${esc(L(dp.run.t))}</p><div data-run="${esc(l.id)}"></div>`) : ''}
+    ${dp.terms ? block(LX('Words to know', 'Mots à connaître'), `<dl class="terms">${dp.terms.map(x => `<div><dt>${inline(L(x.t))}</dt><dd>${inline(L(x.d))}</dd></div>`).join('')}</dl>`) : ''}
+    ${dp.uses ? block(LX('Where you will use it', 'Où vous l’utiliserez'), `<ul class="plain">${dp.uses.map(x => `<li>${inline(L(x))}</li>`).join('')}</ul>`) : ''}
+    ${dp.mistakes ? block(LX('Common mistakes', 'Erreurs fréquentes'), `<div class="miss">${dp.mistakes.map(x => `<div><p><b>${inline(L(x.w))}</b></p><p>${inline(L(x.r))}</p></div>`).join('')}</div>`) : ''}
     ${block(t('practice'), `<div class="work">${(l.practice || []).map((p, i) => `<div class="stack"><span class="lvl">${esc(t(p.level || levels[i]))}</span>${practiceHTML(`${l.id}-p${i}`, p)}</div>`).join('')}</div>`)}
+    ${dp.indep ? block(LX('On your own', 'En autonomie'), `<p class="muted">${esc(LX('No choices here. Do it first, then open the answer.', 'Pas de choix ici. Faites-le d’abord, puis ouvrez la réponse.'))}</p><ol class="indep">${dp.indep.map(x => `<li><div class="prose">${md(x.q)}</div><details class="ed-inp"><summary>${esc(LX('Check your answer', 'Vérifier votre réponse'))}</summary><div class="why prose">${md(x.a)}</div></details></li>`).join('')}</ol>${dp.task ? `<p><a class="btn" href="#task-${esc(dp.task)}">${esc(LX('Do the graded exercise', 'Faire l’exercice noté'))}</a></p>` : ''}`) : ''}
+    ${dp.adv ? `<details class="panel"><summary>${esc(LX('Go deeper', 'Pour aller plus loin'))}</summary><div class="prose" style="padding-top:8px">${md(dp.adv)}</div></details>` : ''}
     ${teachHTML(l)}
+    ${dp.recap ? recapHTML(l) : ''}
     <section class="panel"><h2 class="label">${esc(t('quiz'))}</h2><p class="muted">${esc(LX('Four questions. They come back in Review so you keep what you learn.', 'Quatre questions. Elles reviennent en Révision pour que vous reteniez ce que vous apprenez.'))}</p>
       <div class="work">${(l.quiz || []).map(q => qHTML(`${l.id}-${q.id}`, q, 'instant', ui.answers[`${l.id}-${q.id}`])).join('')}</div>
       <button class="btn primary block" data-action="finish-lesson" data-id="${esc(l.id)}" ${quizAnswered ? '' : 'disabled'}>${esc(rec ? t('finish_lesson') : LX('Finish and light the lamp', 'Terminer et allumer la lampe'))}</button>
@@ -906,12 +978,17 @@ function vLesson(r) {
   </article>`;
 }
 
+// revision sheet of one lesson: recap, formulas, flashcards, a real video when there is one
+function recapHTML(l) { const d = l.deep || {}; return `<section class="recap" id="recap-${esc(l.id)}"><h2 class="label">${esc(LX('Revision sheet', 'Fiche de révision'))}</h2><ul class="plain">${d.recap.map(x => `<li>${inline(L(x))}</li>`).join('')}</ul>
+    ${d.cards ? `<div class="cards">${d.cards.map(c => `<details><summary>${inline(L(c.f))}</summary><p>${inline(L(c.b))}</p></details>`).join('')}</div>` : ''}
+    ${(d.links || []).length ? `<div class="list">${d.links.map(v => `<a class="item" href="${esc(v.u)}" target="_blank" rel="noopener"><span class="grow"><span class="t">${esc(L(v.n))}</span><span class="s">${esc(L(v.s))}</span></span></a>`).join('')}</div>` : ''}</section>`; }
 function examDef(examId) {
   const [cid, ...rest] = examId.split('-'); const key = rest.join('-');
   const c = courseById(cid), cc = content[cid];
   if (!c || !cc) return null;
   if (key === 'final' && cc.final) return { c, title: T(`${c.code} final exam`, `Examen final ${c.code}`), questions: cc.final.questions, limit: cc.final.limit, kind: 'final' };
   const mk = (cc.mocks || []).find(x => x.id === key);
+  if (key === 'mock') { const pool = c.modules.flatMap(m => (cc.modules?.[m.id]?.exam?.questions || []).map(q => ({ ...q, key: `${cid}-${m.id}-${q.id}` }))); const n = Math.min(40, pool.length); return pool.length ? { c, title: T(`${c.code} mock exam`, `Examen blanc ${c.code}`), questions: pool, count: n, limit: Math.round(n * 1.5), kind: 'mock', draw: n } : null; }
   if (mk) return { c, title: mk.title, questions: mk.questions, limit: mk.limit, kind: 'mock' };
   const m = c.modules.find(x => x.id === key);
   if (m && cc.modules?.[key]?.exam) return { c, m, title: T(`Exam: ${m.title.en.replace(/^[A-Z]\d+ · /, '')}`, `Examen : ${(m.title.fr || m.title.en).replace(/^[A-Z]\d+ · /, '')}`), questions: cc.modules[key].exam.questions, limit: cc.modules[key].exam.limit, kind: 'module' };
@@ -923,19 +1000,19 @@ function vExam(r) {
   const ex = ui.exam && ui.exam.id === r.id ? ui.exam : null, rec = examRec(r.id);
   const head = `<nav class="crumbs"><a href="#course-${d.c.id}">${esc(d.c.code)}</a></nav>`;
   if (!ex) return `${head}<section class="card"><h1>${tx(d.title)}</h1>
-      <p style="font-size:18px">${d.questions.length} ${esc(t('exam_intro'))}</p>
+      <p style="font-size:18px">${d.count || d.questions.length} ${esc(LX(`questions. Pass with ${Math.round(passMark(d.kind) * 100)}%. You can retake it.`, `questions. Il faut ${Math.round(passMark(d.kind) * 100)} %. Vous pouvez le repasser.`))}</p>
       ${metaLine([d.limit ? `${esc(t('time_limit'))} ${d.limit} ${esc(t('minutes'))}` : esc(LX('No time limit', 'Sans limite de temps')), rec ? `${esc(t('best'))} ${Math.round(rec.best * 100)}%` : '', rec?.passedAt ? `${esc(t('passed_on'))} ${esc(fmtDate(rec.passedAt.slice(0, 10)))}` : ''])}
       <div><button class="btn primary" data-action="exam-start" data-id="${esc(r.id)}">${esc(rec ? t('retake') : t('start_exam'))}</button></div></section>`;
   if (ex.result) {
-    const res = ex.result, ok = res.score >= PASS;
-    const redo = [...new Set(ex.qs.filter((q, i) => ex.answers[i] !== q.answer && q.lesson).map(q => q.lesson))].map(id => findLesson(id)).filter(Boolean);
+    const res = ex.result, ok = res.score >= passMark(d.kind);
+    const redo = [...new Set(ex.qs.filter((q, i) => !isRight(q, ex.answers[i]) && q.lesson).map(q => q.lesson))].map(id => findLesson(id)).filter(Boolean);
     return `${head}<section class="card"><h1>${esc(ok ? LX('Passed', 'Réussi') : LX('Not yet', 'Pas encore'))}</h1><p class="score">${Math.round(res.score * 100)}%</p>
-      <p>${esc(ok ? (d.kind === 'final' ? LX('Your Orbit certificate is ready.', 'Votre certificat Orbit est prêt.') : t('exam_pass')) : t('exam_fail'))}</p>
+      <p>${esc(ok ? (d.kind === 'final' ? (courseDone(d.c.id) ? LX('Your Orbit certificate is ready.', 'Votre certificat Orbit est prêt.') : LX('The theory part is passed. The practical exam is still to do before the certificate.', 'La partie théorique est réussie. Il reste l’examen pratique avant le certificat.')) : d.kind === 'module' ? t('exam_pass') : LX('Well done.', 'Bravo.')) : LX(`You need ${Math.round(passMark(d.kind) * 100)}%. Go back to these lessons, then try again:`, `Il faut ${Math.round(passMark(d.kind) * 100)} %. Revenez à ces leçons, puis réessayez :`))}</p>
       ${!ok && redo.length ? `<div class="list">${redo.map(f => `<a class="item" href="#lesson-${esc(f.lesson.id)}"><span class="grow"><span class="t">${tx(f.lesson.title)}</span></span></a>`).join('')}</div>` : ''}
-      <div class="row">${ok && d.kind === 'final' ? `<a class="btn primary" href="#cert-${d.c.id}">${esc(t('cert_ready'))}</a>` : `<a class="btn primary" href="#course-${d.c.id}">${esc(t('back_course'))}</a>`}<button class="btn" data-action="exam-start" data-id="${esc(r.id)}">${esc(t('retake'))}</button></div></section>
+      <div class="row">${ok && d.kind === 'final' && courseDone(d.c.id) ? `<a class="btn primary" href="#cert-${d.c.id}">${esc(t('cert_ready'))}</a>` : `<a class="btn primary" href="#course-${d.c.id}">${esc(t('back_course'))}</a>`}<button class="btn" data-action="exam-start" data-id="${esc(r.id)}">${esc(t('retake'))}</button></div></section>
       <section class="card"><h2>${esc(t('review_answers'))}</h2><div class="work">${ex.qs.map((q, i) => qHTML(`exam-${i}`, q, 'result', ex.answers[i])).join('')}</div></section>`;
   }
-  const i = ex.idx, q = ex.qs[i], open = ex.answers.filter(a => a == null).length;
+  const i = ex.idx, q = ex.qs[i], open = ex.answers.filter(a => a == null || a === '').length;
   return `${head}<section class="card" style="gap:22px">
     <div class="row between"><span class="muted">${esc(LX('Question', 'Question'))} ${i + 1} ${esc(t('of'))} ${ex.qs.length}</span>${ex.limit ? `<span class="timer" id="exam-timer"></span>` : ''}</div>
     <div class="progress-dots" aria-hidden="true">${ex.qs.map((_, k) => `<i class="${ex.answers[k] != null ? 'a' : ''} ${k === i ? 'c' : ''}"></i>`).join('')}</div>
@@ -955,10 +1032,13 @@ function vReview() {
   const live = rv.queue.filter(k => questionById(k));
   const head = `<section class="stack"><h1>${esc(t('review_title'))}</h1><p class="muted">${esc(LX('Say how easy each answer felt and Orbit decides when to ask again. Misses wait in Mistakes.', 'Dites si la réponse était facile et Orbit décide quand reposer la question. Les erreurs attendent dans Erreurs.'))}</p>
     <div class="seg" role="group"><button data-action="rv-mode" data-v="due" aria-pressed="${rv.mode === 'due'}">${esc(lang() === 'fr' ? 'À réviser' : 'Due')} (${dueReviews().length})</button><button data-action="rv-mode" data-v="mistakes" aria-pressed="${rv.mode === 'mistakes'}">${esc(lang() === 'fr' ? 'Erreurs' : 'Mistakes')} (${mist.length})</button></div></section>`;
-  if (!live.length) return `${head}<p class="empty">${esc(rv.mode === 'due' ? t('nothing_due') : (lang() === 'fr' ? 'Aucune erreur en attente. Bien joué.' : 'No open mistakes. Well done.'))}</p>`;
-  if (rv.i >= live.length) return `${head}<section class="card"><h2>${esc(t('review_done'))}</h2><p><span class="score">${rv.right}/${live.length}</span></p><a class="btn primary" href="#today">${esc(t('tab_today'))}</a></section>`;
+  const sheets = Object.keys(state.progress.lessons).filter(lessonDone).map(findLesson).filter(f => f?.lesson.deep?.recap), sheetList = sheets.length ? `<section class="card"><h2>${esc(LX('Revision sheets', 'Fiches de révision'))}</h2><p class="muted">${esc(LX('The short version of every lesson you finished.', 'La version courte de chaque leçon terminée.'))}</p>${sheets.map(f => `<details class="ed-inp" style="border-top:1px solid var(--line)"><summary><span style="color:var(--ink);font-weight:600">${tx(f.lesson.title)}</span></summary>${recapHTML(f.lesson)}</details>`).join('')}</section>` : '';
+  const weakL = window.Orbit.weak ? window.Orbit.weak(5) : [], weakList = weakL.length ? `<section class="card"><div class="section-title"><h2>${esc(LX('Weak areas', 'Points faibles'))}</h2><a class="link" href="#ex-topics">${esc(LX('Practise a topic', 'Travailler un sujet'))}</a></div><div class="list">${weakL.map(x => `<a class="item" href="#lesson-${x.f.lesson.id}"><span class="grow"><span class="t">${tx(x.f.lesson.title)}</span><span class="s">${esc(window.Orbit.whyWeak(x))}</span></span></a>`).join('')}</div></section>` : '';
+  const foot = weakList + sheetList;
+  if (!live.length) return `${head}<p class="empty">${esc(rv.mode === 'due' ? t('nothing_due') : (lang() === 'fr' ? 'Aucune erreur en attente. Bien joué.' : 'No open mistakes. Well done.'))}</p>${foot}`;
+  if (rv.i >= live.length) return `${head}<section class="card"><h2>${esc(t('review_done'))}</h2><p><span class="score">${rv.right}/${live.length}</span></p><a class="btn primary" href="#today">${esc(t('nav_today'))}</a></section>${foot}`;
   const key = live[rv.i], { q, lesson } = questionById(key);
-  const ok = rv.chosen === q.answer, r = state.activity.reviews[key];
+  const ok = isRight(q, rv.chosen), r = state.activity.reviews[key];
   const grades = ['hard', 'good', 'easy'].map(g => `<button class="btn" data-action="rv-grade" data-g="${g}">${esc({ hard: lang() === 'fr' ? 'Difficile' : 'Hard', good: lang() === 'fr' ? 'Bien' : 'Good', easy: lang() === 'fr' ? 'Facile' : 'Easy' }[g])}<small>${nextIvl(r, g)} ${esc(nextIvl(r, g) === 1 ? t('day') : t('days'))}</small></button>`).join('');
   return `${head}<section class="card">
     ${metaLine([`${rv.i + 1} ${esc(t('of'))} ${live.length}`, tx(lesson.title)])}
@@ -986,7 +1066,7 @@ function vProgress() {
   const itemName = l => { const s = (l.k === 'eve' && EVENING.find(x => x.id === l.s)) || STEPS.find(x => x.id === l.s) || EVENING.find(x => x.id === l.s); return s ? L(s.t) : l.s; };
   const kindShort = l => { const k = logLane(l) || 'eve'; return t(k === 'main' ? 'main_short' : k === 'side' ? 'side_short' : 'eve_short'); };
   const cm = conceptCounts();
-  const certs = (catalog?.courses || []).filter(c => examPassed(`${c.id}-final`));
+  const certs = (catalog?.courses || []).filter(c => examPassed(`${c.id}-final`) && courseDone(c.id));
   const none = !weeks.some(w => w.a);
   return `
   <section class="stack"><h1>${esc(t('progress_title'))}</h1></section>
@@ -1098,7 +1178,7 @@ async function drawCert(cv, c, rec) {
 }
 function vCert(r) {
   const c = courseById(r.id), rec = examRec(`${r.id}-final`);
-  if (!c || !rec?.passedAt) return `<nav class="crumbs"><a href="#progress">${esc(t('tab_progress'))}</a></nav><section class="card"><h1>${esc(t('certificate'))}</h1><p>${esc(LX('Pass this course’s final exam to unlock its certificate.', 'Réussissez l’examen final de ce cours pour débloquer son certificat.'))}</p></section>`;
+  if (!c || !rec?.passedAt || !courseDone(c.id)) return `<nav class="crumbs"><a href="#progress">${esc(t('tab_progress'))}</a></nav><section class="card"><h1>${esc(t('certificate'))}</h1><p>${esc(LX('Pass this course’s final exam to unlock its certificate.', 'Réussissez l’examen final de ce cours pour débloquer son certificat.'))}</p></section>`;
   return `<nav class="crumbs"><a href="#progress">${esc(t('tab_progress'))}</a></nav>
   <section class="card cert"><h1>${esc(t('certificate'))}</h1><p class="muted">${tx(c.title)}</p><canvas data-cert="${c.id}" role="img" aria-label="${esc(`${t('certificate')}: ${L(c.title)}`)}"></canvas><p class="note">${esc(t('cert_note'))}</p>
   <div><button class="btn primary" data-action="cert-png" data-id="${c.id}">${esc(t('download_png'))}</button></div></section>`;
@@ -1162,16 +1242,18 @@ function examTick() {
 function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 function submitExam() {
   const ex = ui.exam; if (!ex) return;
-  const right = ex.qs.filter((q, i) => ex.answers[i] === q.answer).length;
+  const right = ex.qs.filter((q, i) => isRight(q, ex.answers[i])).length, kind = examDef(ex.id)?.kind;
   const [ecid, ...erest] = ex.id.split('-'); const emid = erest.join('-');
-  ex.qs.forEach((q, i) => noteMistake(`${ecid}-${emid}-${q.id}`, ex.answers[i] !== q.answer));
+  ex.qs.forEach((q, i) => { const ok = isRight(q, ex.answers[i]); if (!q.gen) noteMistake(q.key || `${ecid}-${emid}-${q.id}`, !ok); if (q.lesson) noteSkill(q.lesson, ok); });
   persist('activity');
   const score = right / ex.qs.length;
   ex.result = { score };
   const prev = state.progress.exams[ex.id] || { best: 0, attempts: 0, passedAt: null };
   state.progress.exams[ex.id] = { best: Math.max(prev.best || 0, score), attempts: (prev.attempts || 0) + 1, last: score, lastAt: Date.now(),
-    passedAt: prev.passedAt || (score >= PASS ? new Date().toISOString() : null) };
+    passedAt: prev.passedAt || (score >= passMark(kind) ? new Date().toISOString() : null) };
   persist('progress');
+  const missed = {}; ex.qs.forEach((q, i) => { if (q.lesson) { const m = missed[q.lesson] ||= [0, 0]; m[1]++; if (isRight(q, ex.answers[i])) m[0]++; } });
+  addAttempt({ id: ex.id, kind, score, n: ex.qs.length, right, dur: Math.round((Date.now() - ex.started) / 1000), by: missed });
   clearInterval(examTick.i);
   render().then(() => window.scrollTo(0, 0));
 }
@@ -1240,7 +1322,7 @@ let glowOff = null;
 function closeGlow() { glowOff?.(); glowOff = null; $('#glow').close(); }
 function openGlow(f, score, before) {
   const d = $('#glow'), n = lampCount(), nx = f.list[f.index + 1], pct = Math.round(score * 100);
-  const star = concepts ? concepts.groups.flatMap(g => g.items.map((it, i) => ({ g, it, i }))).find(x => conceptState(x.it) === 'lit' && !before.has(x.it.id)) : null;
+  const star = concepts ? concepts.groups.flatMap(g => g.items.map((it, i) => ({ g, it, i }))).find(x => isLit(conceptState(x.it)) && !before.has(x.it.id)) : null;
   const exam = !nx && content[f.course.id]?.modules?.[f.module.id]?.exam && !examPassed(`${f.course.id}-${f.module.id}`);
   const nth = lang() === 'fr' ? (n === 1 ? 'Votre première lampe est allumée' : `Votre ${n}e lampe est allumée`) : n === 1 ? 'Your first lamp is lit' : `Lamp number ${n} is lit`;
   const go = nx ? [`#lesson-${nx.id}`, LX('Next lesson', 'Leçon suivante')] : exam ? [`#exam-${f.course.id}-${f.module.id}`, LX('Take the module exam', 'Passer l’examen du module')] : [`#course-${f.course.id}`, t('back_course')];
@@ -1248,7 +1330,7 @@ function openGlow(f, score, before) {
     ${star ? `<p><b style="color:var(--accent)">${esc(LX('A star lit up too:', 'Une étoile s’est aussi allumée :'))}</b> ${tx(star.it.name)}</p>` : ''}
     ${nx ? `<p class="muted">${esc(LX('Up next:', 'Ensuite :'))} ${tx(nx.title)}</p>` : ''}<a class="btn primary block" data-action="glow-close" href="${go[0]}">${esc(go[1])}</a><a class="btn block" data-action="glow-close" href="#today">${esc(LX('Done for now', 'Terminé pour l’instant'))}</a></div></div>`;
   d.showModal();
-  loadSky().then(() => { const hs = star ? { group: star.g.id, lit: star.g.items.map(it => conceptState(it) === 'lit') } : heroSky(); glowOff = window.OrbitSky.lake(d.querySelector('canvas'), { ...hs, lamps: n, fresh: true, skyTop: 24, horizon: .5, inset: 26, cx: .5, still: calm(), floor: '#0A1230' }); }).catch(() => {});
+  loadSky().then(() => { const hs = star ? { group: star.g.id, lit: star.g.items.map(it => isLit(conceptState(it))) } : heroSky(); glowOff = window.OrbitSky.lake(d.querySelector('canvas'), { ...hs, lamps: n, fresh: true, skyTop: 24, horizon: .5, inset: 26, cx: .5, still: calm(), floor: '#0A1230' }); }).catch(() => {});
 }
 let scenesP = null;
 function loadScenes() { if (window.OrbitScenes) return Promise.resolve(); if (!scenesP) scenesP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'js/scenes.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); return scenesP; }
@@ -1324,9 +1406,9 @@ document.addEventListener('change', e => {
     try {
       const inc = JSON.parse(fr.result);
       if (!inc.progress || !inc.activity) throw new Error('bad');
-      for (const n of ['progress', 'activity']) state[n] = merge[n](state[n], inc[n]);
+      for (const n of ['progress', 'activity', 'work', 'labs']) if (inc[n]) state[n] = merge[n](state[n], { ...blank()[n], ...inc[n] });
       if (inc.settings) state.settings = merge.settings(state.settings, inc.settings);
-      ['settings', 'progress', 'activity'].forEach(persist);
+      DOCS.forEach(persist);
       toast(lang() === 'fr' ? 'Progrès importés et fusionnés.' : 'Progress imported and merged.'); render();
     } catch { toast(lang() === 'fr' ? 'Ce fichier n’est pas une sauvegarde Orbit.' : 'That file is not an Orbit backup.'); }
   };
@@ -1339,7 +1421,8 @@ if (!IN_CLAUDE && 'serviceWorker' in navigator && /^https?:/.test(location.proto
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-action]'); if (!el) return;
   const a = el.dataset.action;
-  if (['practice-text', 'wk-text', 'slot-edit', 'set-name', 'set-start'].includes(a)) return;
+  if (['practice-text', 'wk-text', 'slot-edit', 'set-name', 'set-start', 'type-ans'].includes(a)) return;
+  if (registry.actions[a]) { registry.actions[a](el, e); return; }
   if (a === 'pick') {
     const key = el.dataset.key, i = +el.dataset.i;
     if (key.startsWith('exam-')) { ui.exam.answers[ui.exam.idx] = i; render(); return; }
@@ -1347,14 +1430,14 @@ document.addEventListener('click', async e => {
       const rv = ui.review; if (rv.chosen != null) return; rv.chosen = i;
       const live = rv.queue.filter(k => questionById(k)); const qk = live[rv.i]; const { q } = questionById(qk);
       const ok = i === q.answer; if (ok) rv.right++;
-      noteMistake(qk, !ok);
+      noteMistake(qk, !ok); { const lid = questionById(qk).lesson?.id; if (lid) noteSkill(lid, ok); }
       if (!ok && rv.mode === 'due') state.activity.reviews[qk] = { ivl: 1, due: addDays(today(), 1), at: Date.now() };
       bumpDay('r'); persist('activity'); render(); return;
     }
     if (ui.answers[key] != null) return;
     ui.answers[key] = i;
     const f = findLessonByKey(key);
-    if (f && f.isQuiz) { noteMistake(key, i !== f.q.answer); persist('activity'); }
+    if (f && f.isQuiz) { noteMistake(key, i !== f.q.answer); noteSkill(f.lesson.id, i === f.q.answer); persist('activity'); }
     patchQuestion(key); return;
   }
   if (a === 'reveal') { ui.practice[el.dataset.key] = { ...(ui.practice[el.dataset.key] || {}), open: true }; patchQuestion(el.dataset.key); return; }
@@ -1382,7 +1465,7 @@ document.addEventListener('click', async e => {
     const qs = f.lesson.quiz || [];
     const right = qs.filter(q => ui.answers[`${f.lesson.id}-${q.id}`] === q.answer).length;
     const score = qs.length ? right / qs.length : 1;
-    const had = state.progress.lessons[f.lesson.id], litBefore = new Set((concepts?.groups || []).flatMap(g => g.items).filter(it => conceptState(it) === 'lit').map(it => it.id));
+    const had = state.progress.lessons[f.lesson.id], litBefore = new Set((concepts?.groups || []).flatMap(g => g.items).filter(it => isLit(conceptState(it))).map(it => it.id));
     state.progress.lessons[f.lesson.id] = { at: had?.at || Date.now(), score: Math.max(had?.score || 0, score) };
     for (const q of qs) { const k = `${f.lesson.id}-${q.id}`; if (!state.activity.reviews[k]) state.activity.reviews[k] = { box: 0, due: addDays(today(), 1), at: Date.now() }; }
     if (!had) bumpDay('l');
@@ -1393,7 +1476,7 @@ document.addEventListener('click', async e => {
   }
   if (a === 'exam-start') {
     const d = examDef(el.dataset.id); if (!d) return;
-    const qs = d.kind === 'mock' ? d.questions : shuffle(d.questions);
+    const qs = d.draw ? shuffle(d.questions).slice(0, d.draw) : d.kind === 'mock' ? d.questions : shuffle(d.questions);
     ui.exam = { id: el.dataset.id, qs, idx: 0, answers: qs.map(() => null), started: Date.now(), limit: d.limit || 0, result: null };
     await render(); examTick(); return;
   }
@@ -1431,6 +1514,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('input', e => {
   const el = e.target, a = el.dataset?.action;
+  if (a === 'type-ans' && el.dataset.key.startsWith('exam-') && ui.exam) { ui.exam.answers[ui.exam.idx] = el.value; const b = document.querySelector('[data-action="exam-submit"]'); if (b) b.disabled = ui.exam.answers.some(x => x == null || x === ''); }
   if (a === 'practice-text') ui.practice[el.dataset.key] = { ...(ui.practice[el.dataset.key] || {}), text: el.value };
   if (a === 'wk-text') ui.weeklyDraft[el.dataset.k] = el.value;
 });
@@ -1440,11 +1524,17 @@ document.addEventListener('change', e => {
   if (a === 'set-name') { state.settings.name = el.value.trim().slice(0, 80) || 'Joe Ryan Nibigira'; persist('settings'); }
   if (a === 'set-start' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) { state.settings.start = el.value; persist('settings'); }
 });
+$('#menu-btn').addEventListener('click', () => { const d = $('#menu'); d.innerHTML = `<div class="more-in">${document.querySelector('.side').innerHTML.replace(/ id="[^"]+"/g, '')}<button type="button" class="btn block" data-action="menu-close">${esc(LX('Close', 'Fermer'))}</button></div>`; d.showModal(); });
+$('#menu').addEventListener('click', e => { if (e.target.closest('a') || e.target.closest('[data-action="menu-close"]') || e.target === e.currentTarget) e.currentTarget.close(); });
 $('#lang').addEventListener('click', () => { state.settings.lang = lang() === 'fr' ? 'en' : 'fr'; persist('settings'); render(); });
 
 /* ---------------------------------------------------------------- boot */
+window.Orbit = { registry, ui, S, T, L, LX, t, esc, md, tx, txc, ms, inline, nodot, metaLine, $, REDUCED, IN_CLAUDE, PASS, PASS_FINAL, passMark, STEPS, EVENING, DAYS, LANES, BREAKS, uid, today, addDays, mondayOf, dow, diffDays, fmtDate, fmtLong, fmtH, fmtDur, fmtClock, addMin, lang, clone, shuffle, toast, persist, render, saveFile, isRight, noteSkill, noteMistake, addAttempt, qHTML, bumpDay,
+  loadCourse, loadCatalog, courseById, allLessons, findLesson, questionById, lessonDone, examRec, examPassed, moduleUnlocked, courseLocked, courseDone, courseStarted, missingPrereqs, sheetOf, courseStats, nextLesson, stepById, laneOf, position, layout, loggedFor, loggedLane, weekLogged, weekPlanned, weekMin, slotsFor, inBreak, dueReviews, streak, orbitSVG, pill, realLink, conceptState, conceptCounts, conceptWhere, isLit, retention, openMistakes, slipping, lampCount, keyIdeas, getSample, sampleErr, VENTURES, lessonContext, openLog, examDef, masteryOf, MASTERY,
+  get state() { return state; }, get catalog() { return catalog; }, get concepts() { return concepts; }, get content() { return content; }, get uni() { return uni; } };
 setSync('wait');
-render().then(() => startSync());
+const boot = () => render().then(() => startSync());
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ a: ui.answers, p: ui.practice, e: ui.exam && !ui.exam.result ? ui.exam : null }));
 hot?.ready?.(d => { if (!d || !d.a) return; Object.assign(ui.answers, d.a); Object.assign(ui.practice, d.p || {}); if (d.e) ui.exam = d.e; render().then(() => { if (ui.exam) examTick(); }); });

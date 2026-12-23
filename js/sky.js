@@ -145,11 +145,13 @@ function chart(canvas, o) {
     const boxes = [];
     CONS.forEach(c => {
       const st = o.states[c.id] || [], on = !sel || sel === c.id, P = c.stars.map(s => proj(s[1], s[2]));
-      c.lines.forEach(([a, b]) => { const lit = st[a] === 'lit' && st[b] === 'lit'; g.globalAlpha = (on ? 1 : .35) * (lit ? .95 : .55); g.strokeStyle = lit ? NIGHT.lamp : '#8494D0'; g.lineWidth = lit ? 1.5 : 1; const [x1, y1] = P[a], [x2, y2] = P[b], L = Math.hypot(x2 - x1, y2 - y1) || 1, q = Math.min(.3, (3 + z * 8) / L); g.beginPath(); g.moveTo(x1 + (x2 - x1) * q, y1 + (y2 - y1) * q); g.lineTo(x2 - (x2 - x1) * q, y2 - (y2 - y1) * q); g.stroke(); });
+      c.lines.forEach(([a, b]) => { const L_ = v => v === 'lit' || v === 'revise', lit = L_(st[a]) && L_(st[b]); g.globalAlpha = (on ? 1 : .35) * (lit ? .95 : .55); g.strokeStyle = lit ? NIGHT.lamp : '#8494D0'; g.lineWidth = lit ? 1.5 : 1; const [x1, y1] = P[a], [x2, y2] = P[b], L = Math.hypot(x2 - x1, y2 - y1) || 1, q = Math.min(.3, (3 + z * 8) / L); g.beginPath(); g.moveTo(x1 + (x2 - x1) * q, y1 + (y2 - y1) * q); g.lineTo(x2 - (x2 - x1) * q, y2 - (y2 - y1) * q); g.stroke(); });
       P.forEach(([x, y], i) => {
         const r = clamp(2.5 - c.stars[i][3] * .32, 1.2, 2.7) * (1 + z * 1.5) * (o.mini ? .55 : 1), q = st[i];
         g.globalAlpha = on ? 1 : .45;
         if (q === 'lit') { const d = r * 12; g.globalCompositeOperation = 'lighter'; g.drawImage(lampSprite(), x - d / 2, y - d / 2, d, d); g.globalCompositeOperation = 'source-over'; g.fillStyle = NIGHT.lampHot; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+        else if (q === 'revise') { g.strokeStyle = '#FF9E6B'; g.lineWidth = 1.8; g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke(); g.fillStyle = NIGHT.lamp; g.beginPath(); g.arc(x, y, r * .6, 0, 7); g.fill(); }
+        else if (q === 'pending') { g.strokeStyle = NIGHT.lamp; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, r * 1.25, 0, 7); g.stroke(); g.fillStyle = NIGHT.lamp; g.beginPath(); g.arc(x, y, r * 1.25, Math.PI / 2, Math.PI * 1.5); g.fill(); }
         else if (q === 'started') { g.fillStyle = NIGHT.lamp; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill(); g.strokeStyle = NIGHT.lamp; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, r * 1.25, 0, 7); g.stroke(); }
         else if (q === 'ready') { g.fillStyle = NIGHT.moon; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
         else { g.fillStyle = '#7F8EC4'; g.beginPath(); g.arc(x, y, r * .8, 0, 7); g.fill(); }
