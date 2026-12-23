@@ -1,6 +1,6 @@
 /* Orbit offline worker. Everything is cached per version and served from the cache, so a visit costs no data.
    Only the page itself is checked in the background; a new version of this file replaces the whole cache. */
-const VERSION = 'orbit-v9';
+const VERSION = 'orbit-v10';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/sky.js', 'js/scenes.js', 'content/catalog.json', 'content/concepts.json', 'manifest.webmanifest',
   'fonts/young-serif.woff2', 'fonts/atkinson-next.woff2', 'fonts/atkinson-next-ext.woff2', 'fonts/atkinson-mono.woff2', 'fonts/orbit-math.woff2',
   'icons/favicon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'brand/orbit-wordmark-night.svg', 'js/vendor/three.min.js'];
