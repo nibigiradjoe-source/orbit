@@ -36,6 +36,7 @@ def _err_text():
         return 'Traceback (most recent call last):\\n' + '\\n'.join(out) + f'\\n{et.__name__}: {ev.msg}'
     msg = ''.join(traceback.format_exception_only(et, ev)).strip()
     if _is_sql(_src_now): return 'SQL error: ' + str(ev)
+    if _is_term(_src_now): return 'The practice terminal stopped: ' + msg
     return ('Traceback (most recent call last):\\n' + '\\n'.join(out) + '\\n' if out else '') + msg
 def _feed(inputs, live):
     it = list(inputs)
@@ -50,12 +51,13 @@ def _exec(src, inputs=(), live=False, ns=None):
     ns = {'__name__': '__main__'} if ns is None else ns
     tee = _Tee(live); so, si = sys.stdout, builtins.input
     sys.stdout = tee; builtins.input = _feed(inputs, live)
-    try: _run_sql(src) if _is_sql(src) else exec(compile(src, 'your_code.py', 'exec'), ns)
+    try: _run_sql(src) if _is_sql(src) else _run_term(src) if _is_term(src) else exec(compile(src, 'your_code.py', 'exec'), ns)
     finally: sys.stdout = so; builtins.input = si
     return ns, tee.b.getvalue()
 def _main(src, inputs, tests, live):
     global _con
-    _con = None; _last.update(rows=None, cols=None)
+    _con = None; _last.update(rows=None, cols=None); _last['sh'] = None
+    if _is_term(src) or 'requests' in src or 'localhost:8099' in src or any('requests' in t or '_srv' in t for t in tests or ()): _net().fresh()
     sys.stderr = _W(True)
     res = {'ok': True, 'err': '', 'tests': []}
     ns, out = {}, ''
@@ -66,7 +68,7 @@ def _main(src, inputs, tests, live):
     if tests:
         for t in tests:
             if not res['ok']: res['tests'].append({'ok': False, 'msg': ''}); continue
-            env = dict(ns); env.update(_out=out, _src=src, _rows=_last['rows'] if _is_sql(src) else None, _cols=_last['cols'], _q=lambda q: _db().execute(q).fetchall(), _run=lambda *inp: _exec(src, inp)[1], _ns=ns)
+            env = dict(ns); env.update(_sh=_last['sh'], _git=_last['sh'].git if _last['sh'] else None, _srv=_net().server if 'orbit_shell' in sys.modules else None, _out=out, _src=src, _rows=_last['rows'] if _is_sql(src) else None, _cols=_last['cols'], _q=lambda q: _db().execute(q).fetchall(), _run=lambda *inp: _exec(src, inp)[1], _ns=ns)
             so = sys.stdout; sys.stdout = io.StringIO()
             try: exec(compile(t, 'check', 'exec'), env); res['tests'].append({'ok': True, 'msg': ''})
             except AssertionError as e: res['tests'].append({'ok': False, 'msg': str(e)})
@@ -110,6 +112,24 @@ def _sql(query, limit=30, show=True):
     if show and text: print(text)
     return rows
 _m.sql, _m.db = _sql, _db
+def _net():
+    import os
+    p = '/home/pyodide/data' if os.path.exists('/home/pyodide/data') else os.path.abspath('data')
+    if 'orbit_shell' not in sys.modules:
+        sys.path.insert(0, p); import orbit_shell; sys.path.remove(p)
+    m = sys.modules['orbit_shell']
+    if not getattr(sys.modules.get('requests'), 'orbit', False):
+        q = m.make_requests(); q.orbit = True; sys.modules['requests'] = q; sys.modules['requests.exceptions'] = q.exceptions
+    return m
+def _is_term(src): return src.lstrip().startswith('$')
+def _runpy(code, ns):
+    global _src_now
+    old = _src_now
+    try: return _exec(code, (), False, ns)[1]
+    except BaseException: raise _net().Stop(_err_text())
+    finally: _src_now = old
+def _run_term(src):
+    sh = _last['sh'] = _net().Shell(runpy=_runpy); sh.play(src, lambda s: sys.stdout.write(s))
 def _is_sql(src): return src.lstrip().startswith('--')
 def _run_sql(src):
     import sqlite3
@@ -132,7 +152,7 @@ async function init() {
   py.globals.set('_plot', s => say('plot', { d: JSON.parse(s) }));
   py.runPython(HARNESS);
   py.FS.mkdirTree('/home/pyodide/data');
-  for (const f of ['rides.csv', 'hotels.csv', 'waste.csv', 'bookings.csv', 'hotel.sql']) try { py.FS.writeFile(`/home/pyodide/data/${f}`, await (await fetch(new URL(`../content/data/${f}`, import.meta.url))).text()); } catch { /* the program will say the file is missing */ }
+  for (const f of ['rides.csv', 'hotels.csv', 'waste.csv', 'bookings.csv', 'hotel.sql', 'orbit_shell.py']) try { py.FS.writeFile(`/home/pyodide/data/${f}`, await (await fetch(new URL(`../content/data/${f}`, import.meta.url))).text()); } catch { /* the program will say the file is missing */ }
   say('stage', { s: 'ready' });
 }
 self.onmessage = async e => {

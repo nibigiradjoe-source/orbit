@@ -240,6 +240,7 @@ function md(src) {
   if (!text) return '';
   return text.split(/(```[\s\S]*?```)/).flatMap(part => /^```/.test(part) ? [part] : part.split(/\n{2,}/)).filter(b => b.trim()).map(block => {
     if (/^```out/.test(block)) return `<pre class="code out" tabindex="0" aria-label="${lang() === 'fr' ? 'Résultat' : 'Output'}"><code>${esc(block.replace(/^```out\n?/, '').replace(/\n?```\s*$/, ''))}</code></pre>`;
+    if (/^```term/.test(block)) return `<pre class="code term" tabindex="0" aria-label="Terminal"><code>${esc(block.replace(/^```term\n?/, '').replace(/\n?```\s*$/, '')).replace(/^\$ .*$/gm, '<b>$&</b>')}</code></pre>`;
     if (/^```/.test(block) && /```$/.test(block.trim())) return `<pre class="code" tabindex="0"><code>${esc(block.replace(/^```\w*\n?/, '').replace(/\n?```\s*$/, ''))}</code></pre>`;
     const lines = block.split('\n');
     if (lines.every(l => /^- /.test(l))) return `<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
