@@ -230,9 +230,11 @@ const metaLine = parts => `<p class="meta">${parts.filter(Boolean).map(x => `<sp
 // one lamp on the lake per finished lesson (bonus certificates have their own list)
 const realLessons = () => Object.entries(state.progress.lessons).filter(([k, v]) => v && !v.off && !v.bonus && !k.startsWith('free11-'));
 const lampCount = () => realLessons().length;
-const inline = s => s.split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : `\u0001${esc(p)}`).join('').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : p.replace(/\u0001/g, '')).join('\u0002').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(?!\s)([^*]+?)\*/g, '<em>$1</em>').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : ms(p)).join('').replace(/\u0002/g, '');
+// matrices in text: ⟦2 1; 0 3⟧ has two rows, ⟦3; 4⟧ is a column vector
+const mx = h => h.replace(/⟦([^⟧]+)⟧/g, (_, b) => { const r = b.split(';').map(x => x.trim().split(/\s+/)); return `<span class="mx" role="img" aria-label="${LX('matrix with rows', 'matrice de lignes')} ${r.map(x => x.join(' ')).join('; ')}" style="grid-template-columns:repeat(${Math.max(...r.map(x => x.length))},auto)">${r.flat().map(v => `<i>${ms(v)}</i>`).join('')}</span>`; });
+const inline = s => mx(inline0(s)), inline0 = s => s.split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : `\u0001${esc(p)}`).join('').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : p.replace(/\u0001/g, '')).join('\u0002').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(?!\s)([^*]+?)\*/g, '<em>$1</em>').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : ms(p)).join('').replace(/\u0002/g, '');
 // answer options: only `code` is formatted, so a formula such as 2*3*4 stays as written
-const txc = o => String(L(o) ?? '').split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : ms(esc(p))).join('');
+const txc = o => mx(txc0(o)), txc0 = o => String(L(o) ?? '').split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : ms(esc(p))).join('');
 function md(src) {
   const text = L(src);
   if (!text) return '';
@@ -485,7 +487,9 @@ const examPassed = id => !!examRec(id)?.passedAt;
 let uni = null; // schools, programmes, course sheets
 async function loadUni() { if (uni) return uni; try { uni = await (await fetch('content/university.json', { cache: 'no-cache' })).json(); } catch { uni = null; } return uni; }
 const sheetOf = id => uni?.courses?.[id] || {};
-const courseDone = id => { const c = content[id]; if (state.work.ext[id] && !state.work.ext[id].del) return true; return examPassed(`${id}-final`) && (!c?.practical || examPassed(`${id}-practical`)); };
+const courseDone = id => { const c = content[id]; if (state.work.ext[id] && !state.work.ext[id].del) return true; return examPassed(`${id}-final`) && (!c?.practical || examPassed(`${id}-practical`)) && proofDone(id); };
+// practical competency (Decision 001): some courses also need a passed project. Courses finished before the rule keep their result.
+const proofDone = id => { const p = sheetOf(id).proof; return !p || !!state.work.projects[p]?.passedAt || (examRec(`${id}-final`)?.passedAt || '9') < '2026-12-24T01'; };
 const missingPrereqs = id => (sheetOf(id).pre || []).filter(p => !courseDone(p));
 const courseStarted = id => Object.keys(state.progress.lessons).some(k => k.startsWith(`${id}-`)) || Object.keys(state.progress.exams).some(k => k.startsWith(`${id}-`));
 // A course opens when its prerequisites are finished, when it was already started, or when Joe chooses to open it anyway.
@@ -910,7 +914,7 @@ function vCourse(r) {
   ${registry.courseHead?.(c) || ''}
   ${mods}
   ${fin || (cc?.mocks || []).length ? `<section class="card"><h2>${esc(t('final_exam'))}</h2>
-    ${fin ? (allMods ? `<div class="row"><a class="btn primary" href="#exam-${c.id}-final">${esc(finRec ? t('retake') : t('take_exam'))}</a>${courseDone(c.id) && finRec?.passedAt ? `<a class="btn" href="#cert-${c.id}">${esc(t('cert_ready'))}</a>` : ''}</div>${cc.practical ? registry.practicalRow?.(c, cc.practical) || '' : ''}` : `<p class="muted">${esc(t('unlock_final'))}</p>`) : ''}
+    ${fin ? (allMods ? `<div class="row"><a class="btn primary" href="#exam-${c.id}-final">${esc(finRec ? t('retake') : t('take_exam'))}</a>${courseDone(c.id) && finRec?.passedAt ? `<a class="btn" href="#cert-${c.id}">${esc(t('cert_ready'))}</a>` : ''}</div>${cc.practical ? registry.practicalRow?.(c, cc.practical) || '' : ''}${registry.proofRow?.(c) || ''}` : `<p class="muted">${esc(t('unlock_final'))}</p>`) : ''}
     ${(cc?.mocks || []).length ? `<div class="list">${cc.mocks.map(mk => `<a class="item" href="#exam-${c.id}-${mk.id}"><span class="grow"><span class="t">${tx(mk.title)}</span><span class="s"><span class="sp">${mk.questions.length} questions</span>${mk.limit ? `<span>${mk.limit} ${esc(t('minutes'))}</span>` : ''}</span></span></a>`).join('')}</div>` : ''}</section>` : ''}
   <section class="card"><h2>${esc(LX('The real course', 'Le vrai cours'))}</h2><dl class="facts"><div><dt>${esc(LX('Study it at', 'À suivre sur'))}</dt><dd>${realLink(c)}</dd></div><div><dt>${esc(t('certificate'))}</dt><dd>${tx(c.real?.cert)}</dd></div></dl><p class="note">${esc(t('honour'))}</p></section>`;
 }
@@ -1007,7 +1011,7 @@ function vExam(r) {
     const res = ex.result, ok = res.score >= passMark(d.kind);
     const redo = [...new Set(ex.qs.filter((q, i) => !isRight(q, ex.answers[i]) && q.lesson).map(q => q.lesson))].map(id => findLesson(id)).filter(Boolean);
     return `${head}<section class="card"><h1>${esc(ok ? LX('Passed', 'Réussi') : LX('Not yet', 'Pas encore'))}</h1><p class="score">${Math.round(res.score * 100)}%</p>
-      <p>${esc(ok ? (d.kind === 'final' ? (courseDone(d.c.id) ? LX('Your Orbit certificate is ready.', 'Votre certificat Orbit est prêt.') : LX('The theory part is passed. The practical exam is still to do before the certificate.', 'La partie théorique est réussie. Il reste l’examen pratique avant le certificat.')) : d.kind === 'module' ? t('exam_pass') : LX('Well done.', 'Bravo.')) : LX(`You need ${Math.round(passMark(d.kind) * 100)}%. Go back to these lessons, then try again:`, `Il faut ${Math.round(passMark(d.kind) * 100)} %. Revenez à ces leçons, puis réessayez :`))}</p>
+      <p>${esc(ok ? (d.kind === 'final' ? (courseDone(d.c.id) ? LX('Your Orbit certificate is ready.', 'Votre certificat Orbit est prêt.') : LX('The theory part is passed. The practical work is still to do before the certificate. The course page shows it.', 'La partie théorique est réussie. Il reste le travail pratique avant le certificat. La page du cours le montre.')) : d.kind === 'module' ? t('exam_pass') : LX('Well done.', 'Bravo.')) : LX(`You need ${Math.round(passMark(d.kind) * 100)}%. Go back to these lessons, then try again:`, `Il faut ${Math.round(passMark(d.kind) * 100)} %. Revenez à ces leçons, puis réessayez :`))}</p>
       ${!ok && redo.length ? `<div class="list">${redo.map(f => `<a class="item" href="#lesson-${esc(f.lesson.id)}"><span class="grow"><span class="t">${tx(f.lesson.title)}</span></span></a>`).join('')}</div>` : ''}
       <div class="row">${ok && d.kind === 'final' && courseDone(d.c.id) ? `<a class="btn primary" href="#cert-${d.c.id}">${esc(t('cert_ready'))}</a>` : `<a class="btn primary" href="#course-${d.c.id}">${esc(t('back_course'))}</a>`}<button class="btn" data-action="exam-start" data-id="${esc(r.id)}">${esc(t('retake'))}</button></div></section>
       <section class="card"><h2>${esc(t('review_answers'))}</h2><div class="work">${ex.qs.map((q, i) => qHTML(`exam-${i}`, q, 'result', ex.answers[i])).join('')}</div></section>`;
@@ -1340,6 +1344,7 @@ function mountScenes() {
   loadScenes().then(() => figs.forEach(fig => {
     if (!fig.isConnected) return;
     const def = ui.sceneDefs[fig.dataset.sceneKey]; const mount = fig.querySelector('.scene-mount');
+    if (def.type === 'vis') { mount.innerHTML = ''; window.Orbit.VIS?.[def.name]?.(mount); return; } // interactive maths figures live in vis.js and lab.js
     ui.sceneCleanups.push(window.OrbitScenes.mount(mount, def, { lang: lang(), reduced: REDUCED, saver: !!state.settings.saver, L }));
   })).catch(() => figs.forEach(f => { f.querySelector('.scene-mount').innerHTML = `<p class="small muted">${esc(lang() === 'fr' ? 'Animation indisponible hors ligne pour l’instant.' : 'Animation not available offline yet.')}</p>`; }));
 }
@@ -1533,7 +1538,7 @@ $('#lang').addEventListener('click', () => { state.settings.lang = lang() === 'f
 
 /* ---------------------------------------------------------------- boot */
 window.Orbit = { registry, ui, S, T, L, LX, t, esc, md, tx, txc, ms, inline, nodot, metaLine, $, REDUCED, IN_CLAUDE, PASS, PASS_FINAL, passMark, STEPS, EVENING, DAYS, LANES, BREAKS, uid, today, addDays, mondayOf, dow, diffDays, fmtDate, fmtLong, fmtH, fmtDur, fmtClock, addMin, lang, clone, shuffle, toast, persist, render, saveFile, isRight, noteSkill, noteMistake, addAttempt, qHTML, bumpDay,
-  loadCourse, loadCatalog, courseById, allLessons, findLesson, questionById, lessonDone, examRec, examPassed, moduleUnlocked, courseLocked, courseDone, courseStarted, missingPrereqs, sheetOf, courseStats, nextLesson, stepById, laneOf, position, layout, loggedFor, loggedLane, weekLogged, weekPlanned, weekMin, slotsFor, inBreak, dueReviews, streak, orbitSVG, pill, realLink, conceptState, conceptCounts, conceptWhere, isLit, retention, openMistakes, slipping, lampCount, keyIdeas, getSample, sampleErr, VENTURES, lessonContext, openLog, examDef, masteryOf, MASTERY,
+  proofDone, loadCourse, loadCatalog, courseById, allLessons, findLesson, questionById, lessonDone, examRec, examPassed, moduleUnlocked, courseLocked, courseDone, courseStarted, missingPrereqs, sheetOf, courseStats, nextLesson, stepById, laneOf, position, layout, loggedFor, loggedLane, weekLogged, weekPlanned, weekMin, slotsFor, inBreak, dueReviews, streak, orbitSVG, pill, realLink, conceptState, conceptCounts, conceptWhere, isLit, retention, openMistakes, slipping, lampCount, keyIdeas, getSample, sampleErr, VENTURES, lessonContext, openLog, examDef, masteryOf, MASTERY,
   get state() { return state; }, get catalog() { return catalog; }, get concepts() { return concepts; }, get content() { return content; }, get uni() { return uni; } };
 setSync('wait');
 const boot = () => render().then(() => startSync());

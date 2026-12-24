@@ -1,8 +1,9 @@
 /* Orbit offline worker. Everything is cached per version and served from the cache, so a visit costs no data.
    Only the page itself is checked in the background; a new version of this file replaces the app cache.
-   The Python engine (vendor/py, about 39 MB) has its own cache: it is downloaded once, only when code is first run. */
-const VERSION = 'orbit-v13', ENGINE = 'orbit-py-314.0.8';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/py.js', 'js/py-worker.js', 'js/uni.js', 'js/assess.js', 'js/lab.js', 'js/record.js', 'js/sky.js', 'js/scenes.js',
+   The Python engine (vendor/py, about 39 MB) has its own cache: it is downloaded once, only when code is first run.
+   Its package list (pyodide-lock.json) stays with the app version, so new libraries appear without downloading the engine again. */
+const VERSION = 'orbit-v15', ENGINE = 'orbit-py-314.0.8';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/py.js', 'js/py-worker.js', 'js/uni.js', 'js/assess.js', 'js/vis.js', 'js/lab.js', 'js/record.js', 'js/sky.js', 'js/scenes.js',
   'content/catalog.json', 'content/concepts.json', 'content/university.json', 'content/tasks.json', 'content/labs.json', 'content/projects.json', 'content/curriculum.json', 'content/data/rides.csv', 'content/data/hotels.csv', 'content/data/waste.csv', 'manifest.webmanifest',
   'fonts/young-serif.woff2', 'fonts/atkinson-next.woff2', 'fonts/atkinson-next-ext.woff2', 'fonts/atkinson-mono.woff2', 'fonts/orbit-math.woff2',
   'icons/favicon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'brand/orbit-wordmark-night.svg', 'js/vendor/three.min.js'];
@@ -25,7 +26,7 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith((async () => {
-    const c = await caches.open(url.pathname.includes('/vendor/py/') ? ENGINE : VERSION);
+    const c = await caches.open(url.pathname.includes('/vendor/py/') && !url.pathname.endsWith('pyodide-lock.json') ? ENGINE : VERSION);
     const hit = await c.match(req, { ignoreSearch: true });
     if (hit) return hit;
     try { const res = await fetch(req); if (res.ok) c.put(req, res.clone()); return res; }

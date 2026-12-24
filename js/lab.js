@@ -25,7 +25,7 @@ R.views['lab-open'] = r => { const l = labs.find(x => x.id === r.id); if (!l) re
   ${l.ext ? `<section class="card"><h2>${esc(LX('When you need a GPU', 'Quand il faut un GPU'))}</h2><div class="list">${l.ext.map(x => `<a class="item" href="${esc(x.u)}" target="_blank" rel="noopener"><span class="grow"><span class="t">${tx(x.n)}</span></span></a>`).join('')}</div></section>` : ''}`; };
 R.after['lab-open'] = r => { const l = labs.find(x => x.id === r.id); if (!l) return; const st = op[l.id], e = l.exps.find(x => x.id === st.x), saved = st.saved && O.state.labs.items[st.saved], key = `orbit-lab-${e.id}`; let draft = null; try { draft = localStorage.getItem(key); } catch { /* no storage */ }
   ed = O.py.runner(document.getElementById('lab-run'), { code: saved ? saved.code : draft || e.code, inputs: l.id === 'python' ? null : false, limit: 60, label: L(e.t), extra: `<button type="button" class="btn" data-r="reset">${esc(LX('Original code', 'Code d’origine'))}</button>`, onChange: v => { if (!saved) try { localStorage.setItem(key, v); } catch { /* no storage */ } } });
-  document.querySelector('#lab-run [data-r="reset"]').onclick = () => ed.set(e.code); document.querySelectorAll('[data-vis]').forEach(h => VIS[h.dataset.vis]?.(h)); };
+  document.querySelector('#lab-run [data-r="reset"]').onclick = () => ed.set(e.code); document.querySelectorAll('[data-vis]').forEach(h => O.VIS[h.dataset.vis]?.(h)); };
 const keep = () => { const y = scrollY; render().then(() => scrollTo(0, y)); };
 R.actions['lb-pick'] = el => { op[el.dataset.l] = { x: el.dataset.id }; keep(); };
 R.actions['lb-load'] = el => { const x = O.state.labs.items[el.dataset.id]; op[x.lab] = { x: x.exp, saved: el.dataset.id }; };
@@ -71,5 +71,5 @@ const VIS = {
     const loop = () => { if (!on || !h.isConnected) return; for (let i = 0; i < 25; i++) step(); draw(); raf = requestAnimationFrame(loop); }; const go = document.getElementById('n-go'), set = v => { on = v; go.textContent = v ? LX('Pause', 'Pause') : LX('Train', 'Entraîner'); if (v) loop(); else cancelAnimationFrame(raf); };
     go.onclick = () => set(!on); document.getElementById('n-re').onclick = () => { init(); draw(); }; data(); init(); live(h, e => { if (e?.target?.id === 'n-d') data(); if (e?.target?.id === 'n-d' || e?.target?.id === 'n-h' || e?.target?.id === 'n-a') init(); draw(); }); O.ui.sceneCleanups.push(() => { on = false; cancelAnimationFrame(raf); }); }
 };
-O.VIS = VIS;
+O.VIS = Object.assign(O.VIS || {}, VIS);
 })();
