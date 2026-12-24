@@ -58,6 +58,8 @@ def _main(src, inputs, tests, live):
     global _con
     _con = None; _last.update(rows=None, cols=None); _last['sh'] = None
     if _is_term(src) or 'requests' in src or 'localhost:8099' in src or any('requests' in t or '_srv' in t for t in tests or ()): _net().fresh()
+    if 'torch' in src or any('torch' in t for t in tests or ()): _torch()
+    elif 'numpy' in sys.modules: sys.modules['numpy'].seterr(all='warn', under='ignore')
     sys.stderr = _W(True)
     res = {'ok': True, 'err': '', 'tests': []}
     ns, out = {}, ''
@@ -121,6 +123,12 @@ def _net():
     if not getattr(sys.modules.get('requests'), 'orbit', False):
         q = m.make_requests(); q.orbit = True; sys.modules['requests'] = q; sys.modules['requests.exceptions'] = q.exceptions
     return m
+def _torch():
+    import os
+    p = '/home/pyodide/data' if os.path.exists('/home/pyodide/data') else os.path.abspath('data')
+    if 'orbit_torch' not in sys.modules:
+        sys.path.insert(0, p); import orbit_torch; sys.path.remove(p)
+    sys.modules['orbit_torch'].install()
 def _is_term(src): return src.lstrip().startswith('$')
 def _runpy(code, ns):
     global _src_now
@@ -144,6 +152,10 @@ def _run_sql(src):
         buf = ''
 sys.modules['orbit'] = _m
 `;
+const have = new Set(), LAZY = ['orbit_torch.py', 'names.txt', 'orbit_text.txt', 'mini_gpt.npz', 'mini_gpt.py', 'digits.npz'];
+async function fetchData(list) {   // files the programs can open under data/
+  await Promise.all(list.filter(f => !have.has(f)).map(async f => { try { const r = await fetch(new URL(`../content/data/${f}`, import.meta.url)); if (!r.ok) return; py.FS.writeFile(`/home/pyodide/data/${f}`, new Uint8Array(await r.arrayBuffer())); have.add(f); } catch { /* the program will say the file is missing */ } }));
+}
 async function init() {
   if (py) return;
   say('stage', { s: 'load' });
@@ -152,7 +164,7 @@ async function init() {
   py.globals.set('_plot', s => say('plot', { d: JSON.parse(s) }));
   py.runPython(HARNESS);
   py.FS.mkdirTree('/home/pyodide/data');
-  for (const f of ['rides.csv', 'hotels.csv', 'waste.csv', 'bookings.csv', 'hotel.sql', 'orbit_shell.py', 'noshow.csv']) try { py.FS.writeFile(`/home/pyodide/data/${f}`, await (await fetch(new URL(`../content/data/${f}`, import.meta.url))).text()); } catch { /* the program will say the file is missing */ }
+  await fetchData(['rides.csv', 'hotels.csv', 'waste.csv', 'bookings.csv', 'hotel.sql', 'orbit_shell.py', 'noshow.csv']);
   say('stage', { s: 'ready' });
 }
 self.onmessage = async e => {
@@ -162,8 +174,12 @@ self.onmessage = async e => {
     outLen = 0;
     if (id == null) return; // warm-up only
     for (const [n, v] of Object.entries(files)) py.FS.writeFile(`/home/pyodide/${n}`, v);
-    const need = /^\s*(?:import|from)\s+(numpy|pandas|sklearn|scipy|bs4)/m.test(src + '\n' + (tests || []).join('\n'));
-    if (need) { say('stage', { s: 'pkg' }); await py.loadPackagesFromImports(src + '\n' + (tests || []).join('\n'), { messageCallback: () => {}, errorCallback: () => {} }); }
+    let all = src + '\n' + (tests || []).join('\n');
+    if (/\btorch\b/.test(all)) all += '\nimport numpy\norbit_torch.py';
+    if (/mini_gpt/.test(all)) all += '\nimport numpy\norbit_torch.py mini_gpt.npz mini_gpt.py';
+    await fetchData(LAZY.filter(f => all.includes(f)));
+    const need = /^\s*(?:import|from)\s+(numpy|pandas|sklearn|scipy|bs4)/m.test(all);
+    if (need) { say('stage', { s: 'pkg' }); await py.loadPackagesFromImports(all.replace(/^orbit_torch.*$/gm, ''), { messageCallback: () => {}, errorCallback: () => {} }); }
     say('stage', { s: 'run' });
     const t0 = performance.now();
     const f = py.globals.get('_main'), a = py.toPy(inputs), b = py.toPy(tests || []);
