@@ -152,7 +152,7 @@ async function init() {
   py.globals.set('_plot', s => say('plot', { d: JSON.parse(s) }));
   py.runPython(HARNESS);
   py.FS.mkdirTree('/home/pyodide/data');
-  for (const f of ['rides.csv', 'hotels.csv', 'waste.csv', 'bookings.csv', 'hotel.sql', 'orbit_shell.py']) try { py.FS.writeFile(`/home/pyodide/data/${f}`, await (await fetch(new URL(`../content/data/${f}`, import.meta.url))).text()); } catch { /* the program will say the file is missing */ }
+  for (const f of ['rides.csv', 'hotels.csv', 'waste.csv', 'bookings.csv', 'hotel.sql', 'orbit_shell.py', 'noshow.csv']) try { py.FS.writeFile(`/home/pyodide/data/${f}`, await (await fetch(new URL(`../content/data/${f}`, import.meta.url))).text()); } catch { /* the program will say the file is missing */ }
   say('stage', { s: 'ready' });
 }
 self.onmessage = async e => {
