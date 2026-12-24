@@ -232,9 +232,11 @@ const realLessons = () => Object.entries(state.progress.lessons).filter(([k, v])
 const lampCount = () => realLessons().length;
 // matrices in text: ⟦2 1; 0 3⟧ has two rows, ⟦3; 4⟧ is a column vector
 const mx = h => h.replace(/⟦([^⟧]+)⟧/g, (_, b) => { const r = b.split(';').map(x => x.trim().split(/\s+/)); return `<span class="mx" role="img" aria-label="${LX('matrix with rows', 'matrice de lignes')} ${r.map(x => x.join(' ')).join('; ')}" style="grid-template-columns:repeat(${Math.max(...r.map(x => x.length))},auto)">${r.flat().map(v => `<i>${ms(v)}</i>`).join('')}</span>`; });
-const inline = s => mx(inline0(s)), inline0 = s => s.split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : `\u0001${esc(p)}`).join('').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : p.replace(/\u0001/g, '')).join('\u0002').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(?!\s)([^*]+?)\*/g, '<em>$1</em>').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : ms(p)).join('').replace(/\u0002/g, '');
+const inline = s => mx(inline0(s)), inline0 = s => s.split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : `\u0001${esc(p)}`).join('').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : p.replace(/\u0001/g, '')).join('\u0002').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(?!\s)([^*]+?)\*/g, '<em>$1</em>').split(/(<code>.*?<\/code>)/).map(p => p.startsWith('<code>') ? p : ms(nb(p))).join('').replace(/\u0002/g, '');
+// French spacing: no line may begin with : ; ? ! % or », and 10 000 stays on one line
+const nb = s => (lang() === 'fr' ? s.replace(/ ([:;?!%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0') : s);
 // answer options: only `code` is formatted, so a formula such as 2*3*4 stays as written
-const txc = o => mx(txc0(o)), txc0 = o => String(L(o) ?? '').split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : ms(esc(p))).join('');
+const txc = o => mx(txc0(o)), txc0 = o => String(L(o) ?? '').split(/(`[^`]+`)/).map(p => /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : ms(nb(esc(p)))).join('');
 function md(src) {
   const text = L(src);
   if (!text) return '';
