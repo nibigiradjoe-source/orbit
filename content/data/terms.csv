@@ -1,0 +1,457 @@
+term,definition,course
+full rank,no direction is wasted,math102
+back substitution,solving from the last row to the first,math102
+vector,an ordered list of numbers seen as one thing,math101
+HAVING,a condition on groups,sql101
+mutable,can be changed in place,py101
+determinant,the factor by which areas or volumes change,math102
+group,the part in brackets that you get back,py101
+CAST,change the type of a value,sql101
+dtype,the type of the values in a column,data101
+MLP,"layers of neurons, each connected to all of the next",dl101
+histogram,bars for the counts in equal intervals,stat101
+authorisation,what may you do? failure: 403,dev101
+data dictionary,the meaning and unit of each column,data101
+method,a function you call on a value with a dot,py101
+expression,code that produces a value,py101
+exit code,"0 for success, anything else for failure",py101
+NaN,the mark for a value that is not known,data101
+sampling,drawing the next piece from the probabilities,dl101
+random sample,everybody has the same chance to be drawn,stat101
+binomial distribution,successes in n independent tries,stat101
+instance,one object made from the class,py101
+placeholder,the ? filled with a value by the database,py101
+k-fold cross-validation,k parts take turns as the validation set,ml101
+nested,a structure inside a structure,py101
+EXISTS,true if the inner query returns at least one row,sql101
+query parameter,?city=Bujumbura&days=3,py101
+resample,"group by calendar periods, empty ones included",data101
+covariance,how two columns vary together,math102
+loc,choose by names and masks,data101
+idempotent,running it twice gives the same result as once,py101
+condition number,largest divided by smallest singular value,math102
+sigmoid,an S-shaped curve between 0 and 1,math101
+random forest,bagged trees with random columns,ml101
+second derivative,how the slope itself changes,math103
+principal component,a direction of greatest remaining spread,math102
+revoke,make a key worthless,dev101
+normalise,divide by the length so it becomes 1,math102
+gain,factor that makes up for the bend,dl101
+order of magnitude,the nearest power of ten,math101
+status code,the three-digit result,py101
+fast-forward,a merge that only moves the label,dev101
+unit vector,a vector of length 1,math102
+cyclical encoding,"sine and cosine for hours, days, months",ml101
+vanishing gradient,a long product of small slopes goes to zero,math103
+group by,one result per category,py101
+shear,sliding layers over each other,math102
+reverse cause,"B causes A, not the other way round",stat101
+echelon form,zeros below a staircase,math102
+position embedding,vector for the place in the text,dl101
+regression,something that worked and no longer does,py101
+data test,a query that should return nothing,sql101
+tangent,line that touches the curve at a point with the same slope,math103
+weight tying,one table for entrance and exit,dl101
+many to one,many left rows may share one right row,data101
+primary key,the column that identifies each row,py101
+pattern,the description of the text you want,py101
+transform,a group result repeated on every row,data101
+loading,the weight of an original column in an axis,math102
+multi-head attention,several small heads side by side,dl101
+parse,turn text into data,dev101
+local derivative,the derivative of one box alone,math103
+type 1 and type 2 error,false alarm and missed effect,stat101
+piecewise,different rules on different intervals,math101
+bearer token,whoever holds it is let in,dev101
+broadcasting,repeating a smaller array so the shapes fit,math102
+vertical slice,a small version that goes through every layer,py101
+injection,input that becomes part of the command,py101
+break-even point,"where two costs, or cost and income, are equal",math101
+precision,share of alarms that are right,stat101
+dimensionality reduction,describing data with fewer numbers,math102
+fan-out,one row becomes several through a join,sql101
+nested loop,a loop inside a loop: rounds multiply,py101
+causal mask,triangle that hides the future,dl101
+confounder,a common cause of A and B,stat101
+bimodal,with two hills,stat101
+leakage,the answer hides in the features,ml101
+retry,asking again after a passing failure,dev101
+schema,a description of the expected fields and types,dev101
+silent run,"the model predicts, nobody acts yet",ml101
+simulation,playing chance many times and counting,stat101
+bigram,a pair of neighbouring pieces,dl101
+saturation,neuron in the flat part of its bend,dl101
+minimum detectable effect,the smallest effect you plan for,stat101
+permutation importance,loss of score when a column is shuffled,ml101
+forward pass,computing the values,math103
+posterior,belief after the evidence,stat101
+concat,stack tables with the same columns,data101
+HEAD,the place where you are now,dev101
+jitter,a random part in the wait,dev101
+requests,the usual Python library for HTTP,dev101
+PARTITION BY,separate windows for each value,sql101
+rule of three,0 cases in n: up to 3/n is possible,stat101
+bootstrap,resampling your own sample,stat101
+expand,multiply a bracket out,math101
+weight decay,pulling weights gently towards zero,math103
+flag column,a yes/no column that marks repaired rows,data101
+reproducible,another person gets the same result from the same file,data101
+normalisation,each fact stored once,py101
+grain,what exactly one row stands for,data101
+graph,"all points (x, f(x))",math101
+conflict,both sides changed the same lines differently,dev101
+trace,sum of the diagonal; equals the sum of the eigenvalues,math102
+logit z,"the sum before the sigmoid, the logarithm of the odds",ml101
+multiple testing,many tries make false alarms likely,stat101
+usage,"tokens read and written, the basis of the bill",dev101
+factor of change,1 + rate: +20% is 1.2,math101
+batch,several examples processed together,math102
+gradient check,comparing a derivative with a numerical one,math103
+revert,a new commit that does the opposite,dev101
+attention head,"one set of query, key and value matrices",dl101
+cosine similarity,dot product divided by both lengths,math102
+scalar,"a single number, used to stretch",math102
+epoch,one pass over all the data,math103
+backward pass,computing the slopes,math103
+optimiser,carries out the step for all weights,dl101
+restore,bring back a file from the last commit or the staging area,dev101
+commit,make the changes permanent,py101
+residual connection,x + f(x) instead of f(x),dl101
+case study,a real question followed from decision to recommendation,sql101
+class,the blueprint,py101
+inertia,sum of squared distances to the own centre,ml101
+virtual environment,a private set of libraries for one project,py101
+raw layer,"the import, untouched",sql101
+many-to-many,each side can have many of the other,py101
+authentication,who are you? failure: 401,dev101
+remote,"another copy of the repository, usually on a server",dev101
+path,"where the file is, relative to your program",py101
+one-to-many,"one driver, many rides",py101
+mode,"""r"" read, ""w"" replace, ""a"" add",py101
+three-valued logic,"a condition is true, false or unknown",sql101
+slope w,change of y for one more x,math101
+extrapolation,prediction outside the range of the data,stat101
+constructor,"__init__, run when the object is created",py101
+change of base,log_b x = ln x/ln b,math101
+prior,belief before the evidence,stat101
+loss,one number that says how wrong,math101
+range,the outputs that occur,math101
+fan-in,number of inputs of a neuron,dl101
+transaction,several changes that count together or not at all,sql101
+COUNT DISTINCT,the number of different values,sql101
+index,"the position of a character, starting at 0",py101
+guard,a test placed first to refuse bad values early,py101
+survivorship bias,only those who remained are visible,stat101
+merge,two pieces become a new one,dl101
+limit,the value that is approached,math103
+NULLIF,NULL if two values are equal,sql101
+running average,stored mean for use,dl101
+gradient clipping,limiting the length of the gradient,math103
+coefficient,the number in front of a variable,math101
+baseline,the simplest sensible answer,ml101
+immutable,cannot be changed in place,py101
+HellaSwag,test: choose the right ending out of four,dl101
+centre,the mean of a group,ml101
+underfitting,too simple for the pattern,ml101
+event,something that happens or does not,stat101
+comprehension,a list built in one line with for,py101
+logistic regression,a weighted sum sent through a sigmoid,ml101
+inner join,only the pairs that match,data101
+standardise,rescale so that every component has average 0 and typical spread 1,math102
+pre-norm,the norm stands inside the branch,dl101
+logarithm,the exponent that is needed,math101
+foreign key,a column that holds the id of a row elsewhere,py101
+mask,"a column of True and False, one per row",data101
+linear regression,the line with the smallest squared errors,math101
+numerical gradient,"difference of two function values, divided by 2h",dl101
+ISO format,"2026-03-14: year, month, day; sorts correctly even as text",data101
+quantile,the value below which a given share lies,stat101
+allowed values,the short list a column may contain,data101
+JOIN,put matching rows of two tables side by side,py101
+amend,replace the last commit,dev101
+generalise,work on data never seen,ml101
+file handle,the open connection to a file,py101
+ISO 8601,the standard way to write dates,dev101
+anchor,"^ and $: a position, not a character",py101
+window,the rows a function may look at,sql101
+method chain,"several steps, each on the result of the last",data101
+pivot table,groups in rows and in columns,data101
+subject of a formula,the letter that stands alone,math101
+negative log-likelihood,mean surprise at the real text,dl101
+whitespace,"spaces, tabs and line ends",py101
+ACID,"atomic, consistent, isolated, durable",sql101
+BatchNorm,normalises each feature over the batch,dl101
+validation set,data for choosing between variants,ml101
+linear transformation,a movement that keeps grids straight and the origin fixed,math102
+threshold,the smallest value that is accepted,sql101
+CTE,"a named step at the top, after WITH",sql101
+map,translate each value with a dictionary,data101
+lambda,a small function without a name,py101
+peeking,checking repeatedly and stopping when it suits,stat101
+target,what is to be predicted,ml101
+subquery,a query inside another query,sql101
+hyperparameter,"a setting you choose, not learned in training",ml101
+autograd,software that carries out the backward pass by itself,math103
+sensitivity check,repeat the result with another choice and compare,data101
+impute,replace a missing value by a reasoned guess,data101
+copy,"a new, separate list: a.copy()",py101
+extrapolate,answer outside the known range,ml101
+solution,a value that makes the equation true,math101
+stash,a drawer for unsaved edits,dev101
+tuple,a fixed group of values,py101
+orthonormal,right angles and lengths of 1,math102
+UNION ALL,answers placed under each other,sql101
+pipeline,steps that hand data to each other,py101
+off-by-one,one round too many or too few,py101
+infinite loop,a while whose condition never becomes false,py101
+junction table,one row per pair,py101
+standard deviation s,typical distance from the mean,stat101
+tree,"tags inside tags: parent, child",py101
+UTF-8,rule by which signs become bytes,dl101
+LEFT JOIN,"the same, but keep unmatched rows from the left",py101
+independent,none is a combination of the others,math102
+proxy,a feature that stands in for a forbidden one,ml101
+cross join,every row with every row,sql101
+initialisation,choosing the start weights,dl101
+perplexity,e to the power of the loss,math101
+brief,"problem, input, output, done",py101
+rank,number of independent directions,math102
+interval,all numbers between two ends,math101
+dimension,how many numbers it has,math101
+GELU,a smooth relative of ReLU,dl101
+iloc,choose by positions,data101
+ln,logarithm to the base e,math101
+exponential backoff,"waits of 1, 2, 4, 8 seconds",dev101
+saddle point,"flat, but up one way and down another",math103
+diverged,both sides have commits the other lacks,dev101
+acquisition channel,the way a client first arrived,sql101
+feature,a known property used for the prediction,ml101
+free variable,an unknown you may choose,math102
+root,a power with a broken exponent,math101
+saturated,"in the flat part of tanh, without gradient",dl101
+calibration,"30% said, 30% happened",ml101
+logarithmic axis,equal steps for equal multiplications,stat101
+markers,"<<<<<<<, =======, >>>>>>>",dev101
+variance,mean of the squared distances from the mean,math101
+rate limit,requests allowed in a period,dev101
+coerce,force the conversion; failures become NaN,data101
+pull,fetch and then merge,dev101
+unpacking,"a, b = pair: one name per value",py101
+projection,the shadow of one vector on another,math102
+exception,"an error raised while the program runs, such as ValueError",py101
+lookup,getting a value from its key,py101
+reset,move the branch back to an older commit,dev101
+learning rate,length of the step,dl101
+JSON,text that describes objects and lists,py101
+f-string,"text with values inside: f""Total: {total} BIF""",py101
+singular,a square matrix that flattens space,math102
+topological order,parents before children,dl101
+training and test set,"data to learn from, and sealed data to judge by",ml101
+convergence,the weights hardly change any more,math103
+backoff,waiting longer before each new try,py101
+neuron,weighted sum plus a bend,ml101
+vectorised,"written for a whole column, without a loop",data101
+top-k,keep the k most probable,dl101
+attribute,data stored on an object,py101
+newline,the invisible \n at the end of each line,py101
+session,shared headers and an open connection,dev101
+diff,the lines removed and added,dev101
+power iteration,multiply and rescale until the direction stops moving,math102
+softmax,turns scores into probabilities,math101
+symmetric,equal to its own transpose,math102
+composition,"f(g(x)): first g, then f",math101
+argument,the value given in the call,py101
+endpoint,"one address of an API, with one job",py101
+level curve,points with the same value of f,math103
+antiderivative,a function whose derivative is f,math103
+decay,a factor between 0 and 1,math101
+constraint,a limit on the allowed values,math103
+function,a rule with exactly one output per input,math101
+system prompt,"lasting instructions, apart from the messages",dev101
+table,"rows of one kind of thing, with typed columns",sql101
+CASE,"if, then, else for a column",sql101
+raw data,"exactly what you received, never edited",py101
+scope creep,features that arrive while nobody decides,py101
+in place,changes the object itself and returns None,py101
+one-hot,one 0/1 column per category,ml101
+NaT,a missing date,data101
+repository,a folder with its history,dev101
+parser,the program that builds the tree,py101
+early stopping,end training at the lowest validation error,ml101
+environment variable,a setting outside the code,dev101
+equation,two expressions that are equal,math101
+block,indented lines that run together,py101
+local minimum,the lowest point nearby,math103
+edge case,"a value at the border of a rule, or an unusual one",py101
+key function,gives the value to sort by,py101
+key,what you look up with; unique,py101
+iteration,one round of a loop,py101
+special token,"sign for end, user, answer; never occurs in text",dl101
+population and sample,"everybody, and the part you asked",stat101
+match,a piece of text that fits the pattern,py101
+command-line argument,what you type after the program name,py101
+long tail,extremes far more frequent than in a bell,stat101
+breakpoint,a line where the program pauses for you to look,py101
+logits,raw outputs before softmax,dl101
+hidden layer,neurons between input and output,ml101
+ReLU,"max(0, x): slope 1 or 0",math103
+arithmetic sequence,the same difference each time,math101
+wildcard,% or _ in a LIKE pattern,sql101
+recall,share of real cases that are found,stat101
+value,"a piece of data, such as 85 or 'DJ JOE'",py101
+component,one number of the vector,math102
+overfitting,learning the noise along with the pattern,ml101
+orthogonal,at a right angle: dot product 0,math102
+momentum,a running average of gradients,math103
+least squares,smallest sum of squared errors,math102
+context window,how many past pieces the model sees,dl101
+tensor,table of numbers with any number of dimensions,dl101
+MLP block,the network each token uses for itself,dl101
+checkpoint,saved state from which one can go on,dl101
+linear combination,scaled vectors added together,math102
+SGD,gradient descent with mini-batches,math103
+header,the first line with the column names,py101
+truncate,cut off the small singular values,math102
+merge commit,a commit with two parents,dev101
+t distribution,"wider than the bell, for small samples",stat101
+skew,a tail on one side,stat101
+inheritance,a class that starts from another and changes a part,py101
+interquartile range,width of the middle half,stat101
+vectorise,replace loops with matrix operations,math102
+variable,a name attached to a value,py101
+DDP,"several cards, same model, other data",dl101
+moving average,"the average of the last few values, recomputed at each step",data101
+token,"a piece of text, about four characters in English",dev101
+imputation,filling gaps by a rule learned in training,ml101
+embedding,"a vector that stands for a word, an image or a customer",math102
+randomisation,chance decides who sees what,stat101
+bagging,"models on random samples, then the average",ml101
+z-score,distance from the mean in standard deviations,stat101
+null space,everything A sends to 0,math102
+Gini,"impurity of a group, 0 when all are alike",ml101
+frame,"the exact range, such as ROWS 2 PRECEDING",sql101
+random variable,a number decided by chance,stat101
+branch,a movable label on a commit,dev101
+boolean,a value that is True or False,py101
+pull request,"a proposal to merge a branch, with discussion",dev101
+expected value,the long-run average,math103
+traceback,the path of calls that led to the error,py101
+bisection,cutting the search in half each time,py101
+outlier,"a value far from the others, wrong or simply rare",data101
+table alias,a short name: bookings AS b,sql101
+slope and intercept,"change per unit of x, and value at 0",stat101
+Series,one column with its index,data101
+weighted average,an average that respects the size of each group,data101
+vertex,its highest or lowest point,math101
+slice,"s[start:end], the end left out",py101
+maximum likelihood,choose the weights that make the data most probable,math103
+language model,gives probabilities for the next piece of text,dl101
+warm-up,starting with a tiny learning rate,math103
+basis,independent vectors that span the space,math102
+regularisation,anything that makes complexity cost something,ml101
+box plot,"median, quartiles, whiskers and strangers",stat101
+definition of done,the test that ends the discussion,py101
+selector,"a short path to elements, such as div.room",py101
+median,the middle of the sorted values,stat101
+COALESCE,the first value that is not NULL,sql101
+unsupervised,learning without right answers,ml101
+stable sort,equal items keep their order,py101
+matrix,a table of numbers that transforms vectors,math102
+logical order,"FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT",sql101
+running total,the sum from the start up to this row,sql101
+central limit theorem,averages are nearly normal,stat101
+span,everything those combinations can reach,math102
+minimal example,the smallest input that still shows the bug,py101
+precedence,AND is applied before OR,sql101
+residual,the error left at one point: real minus predicted,math102
+column space,everything A can produce,math102
+validate,check that data are what you expect,dev101
+mini-batch,the few examples used for one step,math103
+accumulator,a variable that builds a result round after round,py101
+partial correlation,correlation after removing a third quantity,stat101
+pivot,the entry used to clear a column,math102
+exponential distribution,waiting time for events that come at random,math103
+Riemann sum,the sum of finitely many strips,math103
+regression to the mean,extremes are followed by less extreme values,stat101
+isolate,get a letter alone on one side,math101
+rise and run,vertical and horizontal difference,math101
+SHA-1 ID,"fingerprint of the content, 40 characters, usually shown as 7",dev101
+dashboard,a page of aggregates that refreshes itself,sql101
+tail,the thin part far from the centre,math103
+computation graph,all steps with their parents,dl101
+Monte Carlo,estimating with random points,math103
+view,a stored question that looks like a table,sql101
+learning rate finder,raise the rate step by step and watch the loss,dl101
+geometric sequence,the same ratio each time,math101
+decision boundary,where the answer changes,ml101
+API key,the secret that identifies and bills you,py101
+domain,the inputs allowed,math101
+net income,what remains after commission,sql101
+regular expression,"a pattern that describes text, such as \D",data101
+staging area,the changes chosen for the next commit,dev101
+body,"the content itself, as bytes",py101
+timedelta,"a duration, such as 3 days or 90 minutes",data101
+bias,an error that does not disappear with more data,stat101
+eigenvector,a direction the matrix does not turn,math102
+batch dimension,first axis: the examples side by side,dl101
+system,several equations that must hold together,math101
+computational graph,"boxes for operations, arrows for values",math103
+self-supervised,the text supplies its own targets,dl101
+origin,the usual name of the main remote,dev101
+double entry,the same event typed twice,sql101
+licence,the text that says what others may do,dev101
+temperature,sharpens or levels a choice,math101
+static site,"ready-made files, no program on the server",dev101
+standard error,spread of an estimate from sample to sample,stat101
+vocabulary,list of all pieces,dl101
+secant,line through two points of a curve,math103
+FLOP,one computing operation; the unit of training,dl101
+fetch,"get news, change no files",dev101
+mutually exclusive,cannot happen together,stat101
+self-attention,a text attends to itself,dl101
+counterfactual,what would have happened otherwise,sql101
+low-rank approximation,the best copy with only k layers,math102
+semantic conflict,a merge without markers that does not work,dev101
+self join,a table joined with itself,sql101
+commutative,order does not matter; matrices are not,math102
+assignment,"name = expression: compute, then attach the name",py101
+distribution,all values with their probabilities,stat101
+quartile,the values that cut sorted data into four equal parts,data101
+return value,what the call becomes once it is finished,py101
+parameter,the name in the definition,py101
+default value,used when the caller gives nothing,py101
+growth factor,"1 + rate, multiplied at every step",math101
+timeout,how long you agree to wait,py101
+DataFrame,a table with named columns,data101
+review,somebody else reads the change before it goes in,dev101
+mixed precision,"multiply in 16 bits, keep weights in 32",dl101
+definition,"what exactly is counted, written before counting",sql101
+circuit breaker,a pause after many failures,dev101
+marginal cost,the derivative of the total cost: the cost of one more,math103
+correlated,the inner query uses a value of the outer row,sql101
+type,"the kind of a value: int, float, str; type(x) tells you",py101
+AUC,chance that a positive is ranked above a negative,ml101
+F1,harmonic mean of precision and recall,ml101
+aggregate,one number that summarises many rows,data101
+explained variance,the share of the total spread shown by an axis,math102
+axis,"the direction along which NumPy sums: 0 goes down, 1 goes across",math102
+held-out data,names the training never sees,dl101
+scope,the part of the program where a name exists,py101
+Adam,momentum plus a separate pace for each weight,math103
+greedy,takes as much as possible,py101
+merge base,the last commit that both branches share,dev101
+gradient boosting,each tree corrects the errors so far,ml101
+associative,grouping does not change the result,math102
+assert,a line that stops the program if a statement is false,data101
+partial derivative,"slope with respect to one variable, the others fixed",math103
+convex,"bending up everywhere, like a bowl",math103
+confusion matrix,"counts of TP, FP, FN and TN",ml101
+integral,the area under a curve; a sum of strips,math103
+pagination,getting a long list page by page,py101
+cache,stored answers with an expiry time,dev101
+alias,a second name for the same object,py101
+ROC curve,recall against the false alarm rate for all thresholds,ml101
+backpropagation,chain rule from the loss back to every weight,ml101
+LayerNorm,normalises each example over its features,dl101
+permutation test,shuffle the labels and compare,stat101
+query,a question written in SQL,py101

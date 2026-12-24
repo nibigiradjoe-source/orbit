@@ -152,7 +152,7 @@ def _run_sql(src):
         buf = ''
 sys.modules['orbit'] = _m
 `;
-const have = new Set(), LAZY = ['orbit_torch.py', 'names.txt', 'orbit_text.txt', 'mini_gpt.npz', 'mini_gpt.py', 'digits.npz'];
+const have = new Set(), LAZY = ['orbit_torch.py', 'names.txt', 'orbit_text.txt', 'mini_gpt.npz', 'mini_gpt.py', 'terms.csv', 'topics.csv'];
 async function fetchData(list) {   // files the programs can open under data/
   await Promise.all(list.filter(f => !have.has(f)).map(async f => { try { const r = await fetch(new URL(`../content/data/${f}`, import.meta.url)); if (!r.ok) return; py.FS.writeFile(`/home/pyodide/data/${f}`, new Uint8Array(await r.arrayBuffer())); have.add(f); } catch { /* the program will say the file is missing */ } }));
 }

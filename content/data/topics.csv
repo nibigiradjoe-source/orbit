@@ -1,0 +1,326 @@
+text,topic
+"An agent like Survivor is this same model, called in a loop with tools. The model still only predicts the next token; the program around it turns those predictions into actions.",agents
+"The same 60 days of bookings, seen by day, by week and by month. What do you see in one view that the others hide?",code
+"\d+ grabs runs of digits, returned as strings.",code
+A key was in a public repo for one hour. You deleted the commit. Are you safe?,code
+"Key stakeholders and roles: sponsor, PM, team, RACI summary.",projects
+The browser must download the file to run it.,code
+In a real script call p.parse_args() without a list.,code
+Choose a window and step through the months. The highlighted rows are those that the current row can see.,code
+"Conflict is normal in projects; handled well, it improves decisions. Handled badly, it destroys trust and time. Most conflicts are about tasks (what to do), process (how), or relationships (people), and relationship conflict usually starts as unresolved task or process conflict.",projects
+"Review inspects the product: the Scrum team shows the increment to stakeholders, gets feedback, and the product backlog may change (what we build next). Retrospective inspects the process: the Scrum team alone (sometimes with invited guests by agreement) looks at people, tools and practices, and agrees improvements to how they work next sprint.",projects
+"Scrum Master (SM): helps the team and organisation use Scrum well. A servant leader: coaches the team on self-management, removes impediments, makes sure events happen and stay useful, and helps the PO with backlog techniques. The SM is not the team's boss and doesn't assign tasks.",projects
+What is the average fare of 9 km? Very certain; the line is well fixed.,maths
+"One grouping level is often not enough: a report wants the months, the sources and the grand total. PostgreSQL and most large systems offer GROUP BY ROLLUP (month, source), which adds subtotal lines, with NULL in the column that was summed over. SQLite does not have it; there you put queries under each other with UNION ALL.",code
+Name the format; never let day and month be guessed,code
+Review assumptions in the charter: each one could be false.,projects
+Which function returns the first value that is not NULL?,code
+"Scope is the boundary of a project: the work that will be done and the deliverables it will produce. Just as important, it says what will not be done.",projects
+A language model is judged by exactly this. For every word of a text one asks: how surprised was the model? The average is its loss:,maths
+"Summary: goal, scope, final deliverables (one paragraph).",projects
+"Contain protects the customer now (remake the beds today, extra inspections this week). Prevent changes the process so it doesn't recur (return-later list in training and checklist). You need both.",projects
+"External: the client or stakeholders ask for ""small"" extras; requirements were vague from the start.",projects
+"Two separate ifs. After the first, x is 7, so the second is false.",code
+groupby ignores rows whose key is missing. Use dropna=False to see them.,code
+"Finally, give the reason behind a rule. ""Write the fee in BIF, because the accountant imports this line"" helps the model handle cases your examples never showed.",agents
+You need A B x for one vector x. Which grouping is cheaper?,maths
+"Lean is clearing the kitchen so the cook stops walking back and forth; Six Sigma is measuring why one dish in ten comes out too salty, and fixing the recipe so it stops happening.",projects
+"Execute (and monitor): do the work, track progress against the plan, manage changes, quality and the team, and keep stakeholders informed.",projects
+Which is the best description of project management?,projects
+"Detailed task lists come in planning. Initiation sets the frame: goals, scope, deliverables, success criteria, stakeholders, resources.",projects
+"Write should_retry(status) using the table, with checks.",code
+"get_id inserts a name only if new, then returns its id either way.",code
+Methods with double underscores are hooks Python calls for you.,code
+You may delete the wedding that paid for the whole month.,code
+Give a direction of the null space and say what it means,maths
+"Task: ""As project manager, I had to protect the launch date and the investor's 500-ride target.""",projects
+Fitting a line to data leads to a system of two equations,maths
+"1% of all parts are faulty. A model that always says ""fine"" has which accuracy, and which recall for faults?",maths
+"Grounding checks: does each quoted ""evidence"" string actually appear in the source page? Do cited URLs exist in the input?",agents
+A 404 page is also HTML. You would happily analyse an error page.,code
+sort(reverse=True) puts the biggest count first.,code
+"Compare like with like: hold C fixed (only hotels of the same size), or put C into the regression. This works only for causes that you know and have measured.",maths
+"1,000 drivers have a fixed skill. Each month's result is skill plus luck, in equal parts. Nobody learns, nobody is trained, nothing changes.",maths
+"Is ""phone number of a person"" a function of the person? And ""person who owns a number""?",maths
+"Plan a three-stage pipeline for the earn-or-die agent's prospect list: hotels found online, the emails sent to them, and their replies. Name the scripts, the tables, and how stage 1 restarts after a dropped connection.",code
+This is the central idea of all inference: from one sample you can estimate how much another sample would have differed.,maths
+SQLite shows the value of some row. It looks right and means nothing.,code
+"An expression is a recipe with blanks: ""k scoops of rice at 1,500 each, plus a 2,000 plate"". Substitution is filling the blanks with tonight's numbers; the order of operations is the order you must cook in.",maths
+Why? Some floors have more rooms than others but the same team size.,projects
+sort_values puts the answer to the question on the first line.,code
+"The capstone's Agile part asks you to turn a scenario into user stories, a product backlog and a sprint backlog. Learners often write features (""add a button"") instead of stories, or a backlog with no order. A method fixes both.",projects
+"Seeing Theory, a visual introduction to probability",maths
+"For each one found: revoke, replace, move to .env. Also check repositories you have not touched for a long time, because old keys are the ones nobody watches.",code
+"Chained in code (programmatic tool calling): instead of the model making 30 calls through the conversation, it writes a short script that loops over the 30 URLs, calls the tools, filters and summarises, and only the final summary returns to context. This needs a safe code-execution sandbox in the harness. Some providers offer this pattern as a feature; check your provider's current documentation.",agents
+Why review stakeholder analysis at each phase?,projects
+Pages serves files; it runs no server code and keeps no secrets.,code
+Provider-side spending limits and alerts where available.,agents
+"If the scenario gives data (a sheet of survey responses, sales figures), analyse it simply: clean, summarise (counts, averages, pivot), look for the pattern relevant to the decision, and state what it means and what it doesn't show.",projects
+"Common errors graders notice: targets with no date, goals that are really tasks (""create a website""), too many goals, numbers that contradict the budget or timeline, and success criteria that only say ""on time and on budget"".",projects
+"Left table 100 rows, right table with one row per key. How many rows after how=""left""?",code
+Tried: 5 emails and 2 calls to the provider's onboarding desk over 3 weeks (logged in RAID).,projects
+"Loops multiply input: each step re-sends the system prompt, tool definitions, history and tool results. A 6-step task can send the same context 6 times, growing each time.",agents
+"Story points: a number for effort, complexity and uncertainty, often on a Fibonacci-like scale (1, 2, 3, 5, 8, 13). A 5 is roughly bigger than a 3 but smaller than an 8. Points are only meaningful inside one team.",projects
+"Khan Academy, Calculus 1, analysing functions",maths
+Say what the sign and size of a dot product mean,maths
+Tell mean and median apart in lopsided distributions,maths
+"a value at the border of a rule, or an unusual one",code
+"No failure in 150 flights of a drone. Upper limit by the rule of three, in per cent?",maths
+Give each ride of rides.csv the number of households of its zone from waste.csv. Does every zone find a partner?,code
+Finding clients who bought once and never came back,code
+An agent's bill is like a taxi meter that charges per kilometre for every lap around the block. The fare isn't the destination; it's the number of laps and the luggage you carry each lap.,agents
+"In scope: venue booking support, reception decoration, sound and DJ JOE set, lighting, day-of coordination from 14:00 to 01:00, vendor scheduling for catering.",projects
+Simpson: the groups were unequally distributed.,maths
+"Quality standards: the specific requirements a deliverable must meet (from the client, the industry, the law). Example: ""every room checked against the 15-point list"".",projects
+"Repeat until done or until a stop rule fires (max steps, budget).",agents
+"""The PM must be the expert in everything."" No: the PM must know enough to ask good questions.",projects
+"Share: sent to the city council, ministry and donor; posted on the BZWTP page.",projects
+What is idempotency and why does a payment tool need it?,agents
+"Write an expression for the Fancy Friday net result: p tickets at 10,000 BIF each, minus a venue fee of 30 % of ticket sales, minus 400,000 BIF of fixed costs. Then compute it for p = 100.",maths
+"Planning artifacts in the capstone are where details pile up: dozens of tasks, dates, owners. Without a method, you end up with a long list that doesn't add up to the deadline.",projects
+"How long to wait: exponential backoff. Wait 1 second, then 2, then 4. If the server is overloaded, each round gives it more room to recover. If the answer has a Retry-After header, wait at least that long. When many copies of your program run at once, add a small random time so they don't all come back at the same moment.",code
+By day shows single events and a lot of noise. A quiet Tuesday looks like a crisis.,code
+"With a startup client like Genda, the same project would run on quick calls and a shared board.",projects
+Which Scrum value does this show: a designer says in the daily scrum that she broke the staging site and needs help?,projects
+"not that 95% of the people lie in it. For this you need s, not SE;",maths
+Communicate: a 5-line WhatsApp update to the manager every Friday.,projects
+Write three selection criteria (with weights) for choosing a photographer for Van Beach.,projects
+"The stale fact keeps being loaded, so reports keep arriving in French. Design: date every fact, let newer facts supersede older ones on the same subject, give the model a tool or rule to update memory when the user states a change (with confirmation), and review memory periodically. When memory conflicts with what the user says now, the current message wins.",agents
+"An agent is a system where a language model decides, step by step, what to do next to reach a goal, using tools to act on the world. It has three parts:",agents
+"Teams can slide back (a new member, a crisis), so watch for signs, not dates.",projects
+"1) Overload and single point of failure: that person will become the bottleneck; spread R to others or add capacity. 2) Too much consultation: consulting the sponsor on everything slows decisions; move the sponsor to I on routine tasks and keep C only for decisions that affect scope, budget or major risks.",projects
+Review call (45 min) with the investor: he wants three zones for visibility.,projects
+"Mark it clearly as data, and give the model no dangerous rights (more in SAFE-201).",code
+A value is flagged by the quartile rule. What follows?,code
+"Then SELECT id ... WHERE name = ? and fetchone()[0] gets the id, whether the row was new or already there.",code
+"A free weather API to practise on, Open-Meteo",code
+Variables created inside a function are local: they exist only during that call. fee above is invisible outside.,code
+The two sides changed different parts: Git takes both.,code
+Each line still ends with \n. Remove it with line.rstrip() before splitting or printing.,code
+"Next: sign DJ contract (couple, by Mon 4 Mar); start sound plan (Tue).",projects
+"UPDATE reports ""3 rows changed"". If it said 7, we would write ROLLBACK and breathe.",code
+"A Project Management Office (PMO) is a group that sets project standards in an organisation: templates, methods, training, reporting, sometimes prioritising which projects to run. It supports PMs and gives leaders one view of all projects.",projects
+y = wx + b. The dashed line is where you started.,maths
+The last one protects you against yourself. A small error in a join or a filter can remove half of the table while every other test still passes.,code
+"A Gantt chart makes the schedule visible at a glance, so it is great for stakeholders and for spotting where tasks can run in parallel.",projects
+A sum of nights is 118 before a join and 131 after. What happened?,code
+"The easy way: count people. Imagine 1,000 of them and fill in the numbers. Ten are sick, 9 of them positive. 990 are healthy, 89 of them positive. So among 98 positive tests, 9 belong to sick people: 9.2%.",maths
+"Finding quantities from totals: tickets, recipes, budgets",maths
+"An aggregate turns many rows into one number: COUNT, SUM, AVG, MIN, MAX.",code
+"For public repositories the minutes are free, for private ones there is a monthly allowance. The same mechanism publishes sites, sends releases and can start a nightly job. Keys for it are stored under Settings, Secrets, never in the file. Beware of actions written by strangers: they run with the rights of your repository, so pin them to a version.",code
+Sign-off: the owner approves the list before design starts.,projects
+Conditional formatting: colour cells above or below a threshold (wait > 15 min in red).,projects
+"The column nights_guessed costs almost nothing and allows three things: count the guesses, repeat the analysis without them, and give the information to a model. For a model the mark is often useful by itself: ""the client did not give a phone number"" can predict something.",code
+"An API rarely sends 3,000 records at once. It sends a page and a hint for the next one: a page number, an offset, or a cursor. Your loop is a while: ask, keep, look for the hint, stop when there is none. Always add a maximum number of pages, so a strange answer cannot loop forever.",code
+"SQLite shows an arbitrary one, other systems refuse.",code
+"Total and compare with the scenario's budget limit; if over, show options (scope, phasing, cheaper sourcing), don't hide it.",projects
+A share is near 50%. How many people are needed for a standard error of 1 point?,maths
+In the second world war engineers studied returning bombers and wanted to put armour where they saw most bullet holes. The statistician Abraham Wald said: put it where there are none. Why? Name a similar mistake in business.,maths
+A cash-flow gap: costs come before income even if the total budget balances. Options: negotiate a deposit and staged payments with the bin supplier; ask the city for an advance or a letter of commitment to unlock a bridge loan; phase the bin purchase (100 per month); time donor tranches to match. Put the payment schedule into the plan and track it.,projects
+"""03/04/2026."" Is that the third of April or the fourth of March? A guest who reads it one way and a hotel that reads it the other way will meet a month apart. As text, a date is only a drawing. As a real date, the computer knows that it was a Friday, that it lies in week 14 and that the guest arrived 12 days after booking.",code
+"A library that shelves books by topic instead of by title. ""Mariage"" and ""wedding"" sit on the same shelf. You walk to the shelf your question belongs on and take the nearest books.",agents
+Charter assumptions; external dependencies in the schedule; critical-path tasks; resistant or high-power stakeholders; large or foreign-currency budget lines; single points of failure in the RACI (one person with many R's).,projects
+Communicate changes promptly; a surprise at the end is the worst outcome.,projects
+"Contract: agree in writing: scope of work, price and payment terms, deadlines, quality standards, what happens if they're late, how changes are handled.",projects
+fees.remove(50000) removes the first matching value; fees.pop() removes and returns the last.,code
+The most accurate budgeting method is usually...,projects
+"Count the letters of ""bujumbura"" and print them from most to least frequent.",code
+"Understanding the line ""AdamW, lr 3e-4, warmup, cosine"" in a paper",maths
+"Write the long version until it feels obvious, then switch.",code
+Commit 4c8bf98 is shared and wrong; good work came after it. Type the command that undoes only this commit.,code
+"Read inside out. Start from the innermost bracket, like order of operations.",maths
+"Remove what carries no information: frames, shadows, 3D, most grid lines, a legend for a single colour.",maths
+"A date written as text is a photograph of a clock. You can look at it, but it does not tick. to_datetime gives you the clock itself: you can turn it forward, ask what day it shows, and measure the time between two of them. Before you trust the clock, check that the photographer held the camera the right way up: day first, or month first?",code
+"The usual shape of a file program is the read, skip, split, use loop:",code
+"a, the intercept: the value at x = 0. Often it has no meaning of its own.",maths
+"Specific: name what the person did and its impact (""Claudine's door-to-door visits raised correct sorting from 50% to 78%"").",projects
+"Clean data first: one row per record, one column per field, consistent formats (dates as dates, zones spelled the same), no merged cells, no totals mixed into the data.",projects
+"A realistic domain for ""price of k nights"" is...",maths
+"You can test independence with data: compare P(B | A) with P(B). If the house is full on 40% of all evenings but on 20% of rainy ones, rain and success are not independent.",maths
+Turning a rejected draft into a test case is...,agents
+Inputs vary per example; parameters are tuned once and reused.,maths
+"Git stops: same line, two values. You choose 2500, stage, commit. c4 is a merge commit with two parents, so both stories are kept.",code
+Which is the best channel for a crew lead with little mobile data?,projects
+"The third check is the strongest, because lost rows and doubled rows can cancel each other in the count but rarely in a sum.",code
+"For a paid AI call, a 401 means you should check...",code
+A left join returns fewer rows than the left table has. What is the likely cause?,code
+Check by substituting your answer into the original equation.,maths
+"Moving a guest to another room means two changes: close one booking, open another. If the program stops between the two, the guest has no room or has two. A transaction binds both:",code
+"We never put h = 0, since 0/0 says nothing. We ask where the values are heading. That is what a limit means: the value you come as close to as you like.",maths
+Loop: up to max_steps; each response is appended; tool results go back with matching IDs.,agents
+"Decision: ""Could you confirm A, B or C by Thursday? I'll update the plan and send a change request for your signature.""",projects
+"price_bif is text, although it should be a number. Something is written inside it.",code
+Then it can SEARCH instead of reading everything.,code
+Two copies written differently look like two facts. Unify first.,code
+A silent zero. PostgreSQL would raise an error.,code
+"This also explains the rule ""choose the right type"". A column of 10 million room names stored as text repeats the same few words again and again. Converted with astype(""category""), it stores each word once and keeps small numbers in the column, often using ten times less memory. For files larger than your computer's memory, read in pieces with chunksize, or let a database do the work, which is the subject of SQL-101.",code
+"The most common error of all. Ask each time: ""times what?""",maths
+"Why include an ""evidence"" field in Survivor's issues?",agents
+The valley from above. Each ring is a level curve. The path always starts at a right angle to its ring.,maths
+A histogram of guest ages has two hills. Which single number describes the typical guest?,maths
+"In the scene, set the base b to 1.1 then 0.8 and watch growth turn into decay; a changes only the starting height.",maths
+"""Would they have come anyway?"" is a counterfactual question, and no amount of data about what happened can answer it by itself. There are three honest ways forward. An experiment: offer the direct-booking card to a random half of the guests and compare the halves. A natural experiment: the site was offline for a week, what happened? Or an assumption, stated openly, with the result calculated for several values of it.",code
+The night surcharge below the conflict was never in question: only the disputed line is marked.,code
+The test has just found something. Look there.,code
+R - Risks: potential future events (from your risk register).,projects
+"You throw a hoop over a peg that you cannot see. The peg does not move. Your throws land here and there, and you know from practice that your hoop goes over the peg in 95 of 100 throws. After one throw in the dark you do not know whether this one caught it. But it is sensible to act as if it did. A larger hoop catches more often and tells you less about where the peg is.",maths
+"If the laptop is stolen, a week is gone. Push every evening.",code
+"You add data.csv to .gitignore, but Git still shows its changes. Why?",code
+Build a pattern step by step and test it on good and bad lines,code
+Choosing the language of a message is part of...,projects
+Two weeks later the team runs the Monday call without Joe.,projects
+"High power, low interest: keep satisfied (short updates, ask before big changes).",projects
+"Client request refused politely: Survivor drafts an honest alternative: ""We aim to improve your Google visibility; here are the three changes with the most impact.""",agents
+"Nights: Q1 = 2, Q3 = 3. Which values deserve a look with the 1.5 rule? What is weak about the rule here?",code
+"You need the average rating, and phone is empty in 10 rows. What do you do with these rows?",code
+Explain what happens to your files when you switch,code
+"An API key is a password for programs. Whoever has it can act, and spend, as you.",code
+How many lines does SELECT SUM(amount) FROM payments return?,code
+"Nothing can be changed secretly. Alter one letter in an old file, and its fingerprint changes, then that of the snapshot, then that of the commit, then those of all later commits. The history protects itself.",code
+"elif and several if are different. A chain picks one branch. Three separate if run three tests, and several may apply. A night fee and a luggage fee can both apply, so they are two if, not a chain.",code
+"In a culture that hides bad news, the best reporting approach is...",projects
+Analyse: online payment = ~6 extra days + provider fees; would move launch after Easter.,projects
+Two-way: include ways for stakeholders to ask questions and give feedback.,projects
+"""Our customers rate us 4.6!"" How many customers? ""Five."" A number without its uncertainty is half a sentence. The confidence interval is the other half. It costs one line of arithmetic, it protects you from celebrating noise, and it is what serious investors, scientists and clients look for first.",maths
+"Table names cannot use ?, so they must come from your own code only. Values always use ?.",code
+"Income per month from payments, and beside it the change from the month before.",code
+"Fallback: if still invalid, fill the standard outreach template with the audit's top 3 findings.",agents
+"A smallest version that works end to end in an evening, even if ugly. Then improve in small steps. This is scope control, the same idea as the MVP in your PM course.",code
+"vip = guests doesn't copy; both names point to the same list object, so a change through one name is visible through the other. Make a copy with vip = guests.copy() (or guests[:] or list(guests)). Strings and numbers don't have this problem because they can't be changed in place.",code
+"week: number of the week, starting at 1. zone: neighbourhood. households: households served, a count. collected_kg: weight collected that week, in kilograms. sorted_kg: part of it that was sorted, in kilograms. missed_pickups: collections that did not take place, a count. Open question: is sorted_kg weighed or estimated by the team?",code
+You train on 10 classes and the first loss is 9.7. What do you suspect?,maths
+"External: weather, power cuts, regulation, politics, roads.",projects
+Combine conditions without the classic errors,code
+"Write the code that shows the number of rides per day of the week in the order Monday to Sunday, not in alphabetical order.",code
+This sentence sells less than the consultant's. It is the reason why the client will call you again.,maths
+Your teammate already downloaded your last three commits. The middle one is wrong. Why is git revert right and rewriting the history wrong? What could happen when the reverted lines were also changed by the third commit?,code
+It points in the direction of steepest ascent.,maths
+Solve equations with the unknown in the exponent,maths
+"What does validate=""many_to_one"" protect you from?",code
+Work often waits between people. Name and track hand-offs.,projects
+"For which x is f(x) = 8? The other way: from 8 across to the curve, then down. There may be several answers, or none.",maths
+fees.sort() sorts the list itself and returns None. sorted(fees) returns a new sorted list and leaves the original alone.,code
+"A covariance matrix has eigenvalues 12, 5, 2 and 1. What percentage do two components explain?",maths
+"If no recovery option is enough, the PM should...",projects
+a small version that goes through every layer,code
+Smallest effect that matters: 7% instead of 5%.,maths
+An API returns status 429. What should your script do?,code
+Code is exact; let the model read and the code calculate.,agents
+"The best reason to write a class is not to group data. A dictionary does that. It is to keep a rule true, whatever the rest of the program does.",code
+"The total 920,000 therefore covers 3 of 4 stays. Say it, or repair the spelling first.",code
+Removing the zero of a phone number with int(),code
+Placeholders are the standard defence against SQL injection.,code
+"GitHub blocks many known key patterns when you push (push protection). Leave this switched on. It is your seat belt, though no reason to drive faster.",code
+"""Print the menu after the client approves it"" is which dependency?",projects
+"PM verbs: planned, coordinated, delivered, tracked.",projects
+"Five days of tonnes, one pass. Watch total grow and best change only on a new record.",code
+"One format for phone numbers. Keep the digits, remove the country code if it is there, then write every number the same way:",code
+"To avoid anchoring: if the most senior person speaks first, others tend to copy them. Simultaneous reveal shows real differences in understanding, and the discussion between the highest and lowest votes surfaces hidden assumptions or risks.",projects
+Find the commit in the log. Good messages make this a ten-second job.,code
+Adjusting several business settings by small tests,maths
+"Low power, low interest: monitor (light touch, watch for changes).",projects
+A comprehension applies the expression to each item.,code
+"Bottom line: IndexError, list index out of range: fields has fewer than 3 items on some line.",code
+"Linear: grids stay straight, the origin stays put",maths
+"""Add a QR code scanner"" is better rewritten as...",projects
+"Pour rice through a funnel onto a table. Each grain bounces left and right by chance, and the heap takes the shape of a bell: many grains near the middle, few far away, because reaching the edge needs many bounces in the same direction. Nobody designed the shape. It is what many small independent pushes look like when added up.",maths
+"You changed fare.py and menu.py, then ran git add fare.py and git commit -m ""Fix fare"". What does git status say about menu.py, and where is its change?",code
+"options passes params and headers on to requests, so the function fits any API.",code
+"A city like ""Gitega Centre"" must become Gitega+Centre in a URL.",code
+"In the worked example, take a second step from w = 1.6, b = 0.3 with the same rate. What is the new loss?",maths
+"Symbols, loop, inside out, tiny example, code",maths
+Access and cost: works on phones? on a weak connection? offline? free tier?,projects
+The complaint is a hypothesis. The table can test it.,code
+"Tests in files named test_....py can be run all at once with pytest. GitHub can run them after every push with GitHub Actions, and shows a green tick or a red cross. A public repository with tests that pass says more in an interview than a certificate.",code
+Low temperature makes outputs focused and repeatable.,agents
+"How an agent calls tools affects speed, cost and reliability.",agents
+The city official keeps postponing the BZWTP permit. You have no authority over him. Outline a plan.,projects
+continue skips the rest of this round when the line isn't wanted.,code
+Two calls to the same function. Local variables appear with the function name and vanish after return.,code
+"Then write a function that fetches, and another that decides. wet(days) can be tested with invented days, without a network.",code
+What must a cleaning log contain for each decision?,code
+"Which tool fits ""count orders per client from a WhatsApp export""?",code
+A task on the critical path is 2 days late. The project end...,projects
+"A linear autoencoder, a small network that squeezes its input through k neurons and rebuilds it, learns the same subspace as PCA. Add non-linear layers and you have a curved PCA.",maths
+"When code will consume a model's output, ask for structured output: a predictable format, usually JSON, that matches a schema (field names, types, allowed values, required fields).",agents
+"The loss. For an example whose true class got probability p, the loss is -ln p.",maths
+"The loop flips each pair to (count, district) so the count is compared first.",code
+"The shares come close to 68 and 95%, yet the skew is clearly above 0, and no ride is shorter than 6 minutes. The histogram decides: this is a lopsided hill, not a bell.",maths
+Jumps up and down but falls on average: normal for small batches. Look at a moving average.,maths
+"Watch the growth rate, not the total. When it falls from 10 to 8 to 6%, the bend has begun, although the total still looks splendid.",maths
+Which best describes the PM's role with a cross-functional team?,projects
+"Inheritance (class VipBooking(Booking):) is useful in small doses. Prefer composition: an Event has a guest list, it is not a kind of guest list. Long family trees of classes are hard to change, and most Python professionals avoid them.",code
+"Count rides per district, then find the busiest. Step through it below and watch the dictionary grow.",code
+"PCA can only turn and flatten. If the data lie on a curved sheet, like a rolled map, no straight projection unrolls it. Methods such as t-SNE and UMAP keep neighbours together instead, and they draw striking pictures of embeddings. Read those pictures with care: the distance between two far groups and the size of a group often mean nothing, and different settings give different pictures. PCA is less spectacular but its axes, distances and percentages mean exactly what they say.",maths
+Which filter keeps rides from Rohero or Kinindo?,code
+Space your requests: a limit of 60 an hour means one per minute.,code
+"Ten prices in thousands of BIF, three of them lost. Try each repair and compare the average with the true one.",code
+"A simple design method: list the nouns in your problem (driver, ride, district), make one table per noun, give each an id, and replace repeated text with a foreign key.",code
+"Explain how you decide between amber and red, using the critical path and budget.",projects
+"A project team is built from the work, not from who is available. Start from the deliverables and ask what skills each one needs, how much effort, and when.",projects
+Raise it with the URL and the number of tries.,code
+"Write comments about the code and never about the person, and say how serious each one is: ""Must: with 0 guests this divides by zero."" ""Could: guests would be a clearer name."" Praise something that is good. And keep PRs small: beyond about 400 changed lines nobody really reads any more.",code
+keep money in whole francs (int) for as long as possible;,code
+"Documentation is not bureaucracy when it is light and used: it saves time every week, protects you in disputes, and makes handover easy.",projects
+"Lean focuses on removing waste: anything that uses time or money without adding value for the customer (waiting, extra movement, rework, over-production). Lean tools include 5S (sort, set in order, shine, standardise, sustain) to organise a workspace, and Kanban boards to make flow visible.",projects
+"One output, many inputs: begin at the single end.",maths
+"pandas writes a missing value as NaN (or NaT for a date, <NA> for some types). NaN is not zero and not an empty text. It means ""we do not know"".",code
+"Never. Read it, change the copy in memory and save under a new name.",code
+"Risk responses are your options before a long drive in a rainy season: take another road (avoid), check the tyres and leave early (mitigate), buy insurance (transfer), or go anyway with a spare wheel in the boot (accept with a plan).",projects
+"Governance is the framework of rules and decision rights that controls a project: who approves the budget and scope changes, who can stop the project, how and when progress is reported. Corporate governance sets these rules for the whole organisation; project governance applies them to one project (for example, a steering committee that meets monthly and must approve any budget change over 10%).",projects
+"Before: ""Audit this hotel's website and list key facts.""",agents
+"Named groups make patterns readable: (?P<year>\d{4}) and then m[""year""]. With re.VERBOSE you can write a pattern on several lines with comments.",code
+"Four data sets have the same mean, the same standard deviation and the same correlation, yet look completely different when drawn (a cloud, a curve, a line with one stranger, a vertical column with one stranger). What rule follows for your own work, and where in the process does it belong?",maths
+"Plain descent is limited by the steep y direction and still has a long way to go along x. Momentum arrives much closer. Adam moves both directions at the same pace, whatever their steepness.",maths
+Communicate: update the run sheet and tell the venue and DJ about the new delivery time.,projects
+"Early delivery: week 1: three mood boards; week 2: two logo directions; week 3: colour palette on real items (menu, sign, Instagram post).",projects
+merge adds columns by matching a key. concat adds rows from tables of the same form. groupby reduces rows to one per group.,code
+A phone loses 20% of its battery capacity each year. After how many years is half left?,maths
+Clean the column source and prove that nothing was lost.,code
+"Replying to an unhappy stakeholder, you should NOT...",projects
+"Name the three legs of the ""lethal trifecta"" and remove one for Survivor.",agents
+A model has 7 billion weights stored with 4 bytes each. How much memory do the weights and Adam's two averages need?,maths
+"AVG on top of AVG is as dangerous in SQL as in pandas. If a table already contains the average per day, the average of these averages gives every day the same weight, busy or empty. Store sums and counts, not averages; from them every average can be rebuilt correctly.",code
+"One hour before Fancy Friday, the script that prints the DJ JOE guest list stops working. You changed five things this afternoon in one big commit called ""updates"". Which of the five broke it, and how do you get this morning's version back without losing the rest?",code
+"Distinguish ""contain"" from ""prevent"" in the PCS example.",projects
+"Safety: at the next Monday call, Joe thanks the crew lead publicly for raising the issue and admits he approved the first draft too fast.",projects
+"For the graded Coursera charter activity, Orbit will...",projects
+"Which command downloads a whole project, with its history, to a new laptop?",code
+"If two types have the same price, the second replaces the first, because keys are unique.",code
+"Next step. Write to the five regulars who used the site and offer them your direct number with a small advantage. If no new guest comes through the site in two months, leave it.",code
+Each row then sums from the start up to itself.,code
+Code graders for AI answers: does the output contain a valid price?,code
+"Your rides-per-district dictionary is ready. The investor doesn't want the whole table, she wants the top 3 districts, in order, on one slide. Dictionaries don't have an order you control; to rank them you need tuples and sorting.",code
+Better than emailing copies of a document is...,projects
+"That one line, ""from 9 guests, take A"", is what the client wants. Putting it on the booking page saves a dozen WhatsApp questions.",maths
+"Result: tool-call failures drop from ~50% to under 5%, and the model picks the right tool because the descriptions say when to use each.",agents
+"Neural Networks: Zero to Hero, lecture 1 (micrograd)",maths
+The fourth test is worth remembering. It searches for bookings whose payments are higher than the amount due. Such tests between tables find errors that no constraint on one table can catch.,code
+The first total simply ignores the four stays. pandas gave no warning.,code
+In PyTorch every neural network is a class with a forward method,code
+How many different spellings does the room column of bookings.csv have? How many real rooms do you think there are?,code
+"Tuples compare item by item, left to right: (5, ""a"") > (3, ""z"") is True because 5 > 3; the second item is only checked when the first ones are equal.",code
+"Approved: investor replies by email ""Approved"" to the final PDF.",projects
+size is 90 and count of ratings is 72. What percentage has no rating?,code
+"Git writes both versions into the file, between markers:",code
+Ranking pages or people by who points to whom,maths
+"Key principle: compute with code, not with the model. If the total must equal the sum of lines, let code calculate it and the model only list the lines. Use the model for language and judgement; use code for arithmetic, dates, lookups and rules.",agents
+"For example: a travel blogger might feature the new site and photos. Increase the chance by inviting the blogger for the launch weekend, giving early access to photos, and preparing a short press kit. Positive risks are managed by exploiting or enhancing them.",projects
+Extrapolation. Other rules may hold out there.,maths
+"A classifier is a test. The table with four cells is called a confusion matrix, and its shares have names that you will meet every day in ML-101:",maths
+"Stakeholders: investor (sponsor), drivers, riders, developer, the city transport office.",projects
+"Real data are never exactly dependent. A price converted with yesterday's rate and rounded gives a column that is almost a multiple. Exact elimination would call it independent, and the rank would look high.",maths
+"Before you trust a line, look at two pictures: the cloud with the line in it, and the residuals against x. The residuals should look like noise. If they show a curve, a funnel or groups, the line has missed something.",maths
+"The division by n or by n - 1 is a question you will meet in STAT-101: n if your data are everything there is, n - 1 if they are a sample from something larger.",maths
+A line fitted between 1 and 4 knows nothing about 40.,maths
+"Status is not informative: tasks may be too big, or people avoid admitting delays. Improve by breaking tasks into smaller ones with clear done criteria, using concrete statuses (not started / in progress / blocked / done) with expected finish dates, asking ""what's left and when will it be done?"" in the weekly check, and making it safe to say ""blocked"".",projects
+"Write a trigger for the risk ""key developer gets sick before launch"".",projects
+Check the Definition of Done applies to each item.,projects
+Record: decision and outcome logged; dependency closed.,projects
+"For example: (1) As a guest, I want to reserve a ticket by WhatsApp and pay by mobile money, so that I secure my place. (2) As a guest, I want to receive a ticket code by SMS, so that I can show it at the door. (3) As door staff, I want to check a ticket code on my phone, so that entry is fast and fraud is hard. (4) As the organiser, I want a live count of tickets sold, so that I can adjust marketing. Each can be built and used on its own.",projects
+You choose it. The pair says which column and which summary.,code
+"Add R, then C and I. Keep C small: too many consulted people slow everything down.",projects
+"Change 3, memory file instead of history: a short file of lessons (""hotel sites often lack WhatsApp buttons; check first"") is added to each request.",agents
+Finding the most common errors in a log table,code
+"The size of a basis is the dimension, whatever basis you choose.",maths
+"Linked to goals: if a number goes up, does the project get closer to success? Likes may not; booking requests do.",projects

@@ -324,6 +324,9 @@ class Tensor:
         i = _a(index)
         def back(g): z = np.zeros_like(s.a); ix = list(np.indices(i.shape)); ix[dim] = i; np.add.at(z, tuple(ix), g); return (z,)
         return _op(np.take_along_axis(s.a, i, dim), (s,), back, 'Gather')
+    def index_add(s, dim, idx, src):
+        j = _a(idx).astype(int); k = tuple([slice(None)] * dim + [j]); r = s.a.copy(); np.add.at(r, k, src.a)
+        return _op(r, (s, src), lambda g: (g, g[k]), 'IndexAdd')
     def topk(s, k, dim=-1): i = np.flip(np.argsort(s.a, dim, kind='stable'), dim).take(range(k), dim); return _Pair(s.gather(dim, Tensor(i)), Tensor(i))
     def sort(s, dim=-1, descending=False):
         i = np.argsort(-s.a if descending else s.a, dim, kind='stable'); return _Pair(s.gather(dim, Tensor(i)), Tensor(i))
@@ -416,7 +419,8 @@ def cat(L, dim=0):
 concat = cat
 def stack(L, dim=0):
     L = [_wrap(t) for t in L]; return _op(np.stack([t.a for t in L], dim), tuple(L), lambda g: tuple(np.moveaxis(g, dim, 0)), 'Stack')
-def where(c, x, y):
+def where(c, x=None, y=None):
+    if x is None: return tuple(Tensor(i) for i in np.nonzero(_a(c)))
     x, y = _wrap(x), _wrap(y); m = _a(c); r = np.where(m, x.a, y.a)
     return _op(r.astype('f4') if r.dtype == np.float64 else r, (x, y), lambda g: (np.where(m, g, 0), np.where(m, 0, g)), 'Where')
 def maximum(x, y): return where(x > y, x, y)
