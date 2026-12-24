@@ -239,6 +239,7 @@ function md(src) {
   const text = L(src);
   if (!text) return '';
   return text.split(/(```[\s\S]*?```)/).flatMap(part => /^```/.test(part) ? [part] : part.split(/\n{2,}/)).filter(b => b.trim()).map(block => {
+    if (/^```out/.test(block)) return `<pre class="code out" tabindex="0" aria-label="${lang() === 'fr' ? 'Résultat' : 'Output'}"><code>${esc(block.replace(/^```out\n?/, '').replace(/\n?```\s*$/, ''))}</code></pre>`;
     if (/^```/.test(block) && /```$/.test(block.trim())) return `<pre class="code" tabindex="0"><code>${esc(block.replace(/^```\w*\n?/, '').replace(/\n?```\s*$/, ''))}</code></pre>`;
     const lines = block.split('\n');
     if (lines.every(l => /^- /.test(l))) return `<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
@@ -964,7 +965,7 @@ function vLesson(r) {
     ${(dp.detail || []).map(d => block(L(d.h), `<div class="prose">${md(d.b)}</div>`)).join('')}
     ${block(t('analogy'), `<div class="analogy prose">${md(l.analogy)}</div>`)}
     ${block(t('example'), `<div class="prose">${md(l.example)}</div>`)}
-    ${dp.run ? block(LX('Run it yourself', 'Lancez-le vous-même'), `<p class="muted">${esc(L(dp.run.t))}</p><div data-run="${esc(l.id)}"></div>${dp.run.code.includes('data/') ? `<p class="note">${esc(LX('The files in data/ are invented practice data.', 'Les fichiers de data/ sont des données d’entraînement inventées.'))}</p>` : ''}`) : ''}
+    ${dp.run ? block(LX('Run it yourself', 'Lancez-le vous-même'), `<p class="muted">${inline(L(dp.run.t))}</p><div data-run="${esc(l.id)}"></div>${/^\s*--/.test(dp.run.code) ? `<p class="note">${esc(LX('The hotel and its guests are invented. Every run starts from a fresh copy, so you can change or delete anything.', 'L’hôtel et ses clients sont inventés. Chaque lancement repart d’une copie neuve : vous pouvez tout changer ou supprimer.'))}</p>` : dp.run.code.includes('data/') ? `<p class="note">${esc(LX('The files in data/ are invented practice data.', 'Les fichiers de data/ sont des données d’entraînement inventées.'))}</p>` : ''}`) : ''}
     ${dp.terms ? block(LX('Words to know', 'Mots à connaître'), `<dl class="terms">${dp.terms.map(x => `<div><dt>${inline(L(x.t))}</dt><dd>${inline(L(x.d))}</dd></div>`).join('')}</dl>`) : ''}
     ${dp.uses ? block(LX('Where you will use it', 'Où vous l’utiliserez'), `<ul class="plain">${dp.uses.map(x => `<li>${inline(L(x))}</li>`).join('')}</ul>`) : ''}
     ${dp.mistakes ? block(LX('Common mistakes', 'Erreurs fréquentes'), `<div class="miss">${dp.mistakes.map(x => `<div><p><b>${inline(L(x.w))}</b></p><p>${inline(L(x.r))}</p></div>`).join('')}</div>`) : ''}

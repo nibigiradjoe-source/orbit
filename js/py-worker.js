@@ -35,6 +35,7 @@ def _err_text():
         out = [f'  line {ev.lineno}\\n    {code.strip()}' + ('\\n    ' + ' ' * max(0, (ev.offset or 1) - 1 - (len(code) - len(code.lstrip()))) + '^' if ev.offset else '')]
         return 'Traceback (most recent call last):\\n' + '\\n'.join(out) + f'\\n{et.__name__}: {ev.msg}'
     msg = ''.join(traceback.format_exception_only(et, ev)).strip()
+    if _is_sql(_src_now): return 'SQL error: ' + str(ev)
     return ('Traceback (most recent call last):\\n' + '\\n'.join(out) + '\\n' if out else '') + msg
 def _feed(inputs, live):
     it = list(inputs)
@@ -49,10 +50,12 @@ def _exec(src, inputs=(), live=False, ns=None):
     ns = {'__name__': '__main__'} if ns is None else ns
     tee = _Tee(live); so, si = sys.stdout, builtins.input
     sys.stdout = tee; builtins.input = _feed(inputs, live)
-    try: exec(compile(src, 'your_code.py', 'exec'), ns)
+    try: _run_sql(src) if _is_sql(src) else exec(compile(src, 'your_code.py', 'exec'), ns)
     finally: sys.stdout = so; builtins.input = si
     return ns, tee.b.getvalue()
 def _main(src, inputs, tests, live):
+    global _con
+    _con = None; _last.update(rows=None, cols=None)
     sys.stderr = _W(True)
     res = {'ok': True, 'err': '', 'tests': []}
     ns, out = {}, ''
@@ -63,7 +66,7 @@ def _main(src, inputs, tests, live):
     if tests:
         for t in tests:
             if not res['ok']: res['tests'].append({'ok': False, 'msg': ''}); continue
-            env = dict(ns); env.update(_out=out, _src=src, _run=lambda *inp: _exec(src, inp)[1], _ns=ns)
+            env = dict(ns); env.update(_out=out, _src=src, _rows=_last['rows'] if _is_sql(src) else None, _cols=_last['cols'], _q=lambda q: _db().execute(q).fetchall(), _run=lambda *inp: _exec(src, inp)[1], _ns=ns)
             so = sys.stdout; sys.stdout = io.StringIO()
             try: exec(compile(t, 'check', 'exec'), env); res['tests'].append({'ok': True, 'msg': ''})
             except AssertionError as e: res['tests'].append({'ok': False, 'msg': str(e)})
@@ -71,7 +74,7 @@ def _main(src, inputs, tests, live):
             finally: sys.stdout = so
     return json.dumps(res)
 _m = types.ModuleType('orbit')
-_m.__doc__ = "Small charts for the Lab: line(x, y), scatter(x, y), bars(labels, values), heat(matrix)."
+_m.__doc__ = "Small helpers for the Lab. Charts: line(x, y), scatter(x, y), bars(labels, values), heat(matrix). Database: sql(query), db()."
 def _chart(kind, **k):
     def cl(v):
         if hasattr(v, 'tolist'): v = v.tolist()
@@ -81,6 +84,44 @@ _m.line = lambda x, y, title='', label='': _chart('line', x=x, y=y, title=title,
 _m.scatter = lambda x, y, title='', group=None: _chart('scatter', x=x, y=y, title=title, group=group)
 _m.bars = lambda labels, values, title='': _chart('bars', x=labels, y=values, title=title)
 _m.heat = lambda m, title='': _chart('heat', m=m, title=title)
+_con = None
+def _db():
+    global _con
+    if _con is None:
+        import sqlite3
+        _con = sqlite3.connect(':memory:', isolation_level=None); _con.execute('PRAGMA foreign_keys = ON')
+        with open('/home/pyodide/data/hotel.sql' if __import__('os').path.exists('/home/pyodide/data/hotel.sql') else 'data/hotel.sql', encoding='utf-8') as f: _con.executescript(f.read())
+    return _con
+def _table(cols, rows, limit):
+    show = [['NULL' if v is None else (f'{v:.2f}' if isinstance(v, float) else str(v)) for v in r] for r in rows[:limit]]
+    wd = [max([len(c)] + [len(r[i]) for r in show]) for i, c in enumerate(cols)]
+    num = [bool(rows) and all(isinstance(r[i], (int, float)) or r[i] is None for r in rows) for i in range(len(cols))]
+    fmt = lambda r: '  '.join(v.rjust(w) if n else v.ljust(w) for v, w, n in zip(r, wd, num)).rstrip()
+    out = [fmt(cols), '  '.join('-' * w for w in wd)] + [fmt(r) for r in show]
+    n = len(rows); return '\\n'.join(out) + f'\\n({n} row{"" if n == 1 else "s"}{"" if n <= limit else f", first {limit} shown"})'
+_last = {'rows': None, 'cols': None}
+def _sql_run(query, limit=30):
+    cur = _db().execute(query)
+    if cur.description is None: return None, (f'{cur.rowcount} row{"" if cur.rowcount == 1 else "s"} changed' if cur.rowcount >= 0 else '')
+    rows = cur.fetchall(); _last.update(rows=rows, cols=[d[0] for d in cur.description])
+    return rows, _table(_last['cols'], rows, limit)
+def _sql(query, limit=30, show=True):
+    rows, text = _sql_run(query, limit)
+    if show and text: print(text)
+    return rows
+_m.sql, _m.db = _sql, _db
+def _is_sql(src): return src.lstrip().startswith('--')
+def _run_sql(src):
+    import sqlite3
+    buf, first = '', True
+    for part in src.split(';'):
+        buf += part + ';'
+        if not sqlite3.complete_statement(buf): continue
+        bare = '\\n'.join(l for l in buf.split('\\n') if not l.strip().startswith('--')).strip(' ;\\n')
+        if bare:
+            text = _sql_run(buf)[1]
+            if text: print(text if first else '\\n' + text); first = False
+        buf = ''
 sys.modules['orbit'] = _m
 `;
 async function init() {
@@ -91,7 +132,7 @@ async function init() {
   py.globals.set('_plot', s => say('plot', { d: JSON.parse(s) }));
   py.runPython(HARNESS);
   py.FS.mkdirTree('/home/pyodide/data');
-  for (const f of ['rides.csv', 'hotels.csv', 'waste.csv']) try { py.FS.writeFile(`/home/pyodide/data/${f}`, await (await fetch(new URL(`../content/data/${f}`, import.meta.url))).text()); } catch { /* the program will say the file is missing */ }
+  for (const f of ['rides.csv', 'hotels.csv', 'waste.csv', 'bookings.csv', 'hotel.sql']) try { py.FS.writeFile(`/home/pyodide/data/${f}`, await (await fetch(new URL(`../content/data/${f}`, import.meta.url))).text()); } catch { /* the program will say the file is missing */ }
   say('stage', { s: 'ready' });
 }
 self.onmessage = async e => {

@@ -1,0 +1,61 @@
+booking_id,guest,phone,room,check_in,nights,price_bif,paid,source
+1001,Liliane G.,0073 58 19,Gardn,20/03/2026,3,90000,yes,Phone
+1002,Nadia C.,,lake view,2026-03-12,3,150000,yes,Phone
+1003,Esther H.,+257 00 71 97 46,Suite,08/03/2026,3,260000,no,whatsapp
+1004,David M.,0015 88 90,SUITE,16/03/2026,2,260000,Yes,Walk-in
+1005,Patience W.,0092 35 19,LAKE VIEW,2026-05-10,,150000,no,Walk-in
+1006,Carine I.,0086 28 52,Garden,14/05/2026,4,90000,Y,booking 
+1007,Fabrice B.,+257 00 42 93 98,GARDEN,2026-04-27,2,"90,000 BIF",yes,booking 
+1008,Kevin O.,+257 00 48 89 82, Garden,06/03/2026,1,90 000,NO,booking 
+1009,Bosco N.,+257 00 27 11 71,lake view,2026-03-12,2,150000,no,phone
+1010,Patience W.,,Garden,2026-05-25,3,,Yes,phone
+1011,Carine I.,+257 00 17 72 44,lake view,01/04/2026,3,150000 BIF,NO,Booking
+1012,Nadia C.,+257 00 96 22 98, Suite,2026-04-05,2,260000,no,Phone
+1013,Aline K.,00 37 96 72,Lake View,2026-03-11,0,150000,yes,phone
+1014,Esther H.,0047 76 46,garden,2026-03-01,2,90 000,yes,booking 
+1015,Moïse D.,,suite,2026-04-20,3,260000 BIF,Yes,WhatsApp
+1016,David M.,,Lake View,2026-04-26,2,150000,yes,WhatsApp
+1017,Inès R.,+257 00 69 69 69,Garden,2026-05-18,1,90000,no,booking 
+1018,Carine I.,+257 00 25 80 35,lake view,2026-03-15,,150000,yes,Walk-in
+1019,Esther H.,0049 20 70,Gardn,01/05/2026,2,90 000,yes,phone
+1020,Liliane G.,+257 00 12 47 68,LAKE VIEW,2026-05-29,2,150000,,Walk-in
+1021,Henri S.,+257 00 19 74 67, Lake View,2026-05-18,2,"150,000 BIF",,
+1022,Olivier P.,+257 00 44 59 36, Garden,2026-03-04,1,90 000,no,WhatsApp
+1023,Patience W.,0036 19 84,lake view,2026-03-14,30,150000,yes,booking 
+1024,Patience W.,+257 00 21 28 77, Garden,22/05/2026,1,90000,no,Walk-in
+1025,Fabrice B.,+257 00 43 56 26,lake view,2026-04-20,4,150000,yes,WhatsApp
+1026,Liliane G.,+257 00 87 90 75, Lake View,2026-05-15,4,150000 BIF,,whatsapp
+1027,Nadia C.,+257 00 45 24 56,LAKE VIEW,2026-03-02,1,,Yes,WhatsApp
+1028,Nadia C.,+257 00 39 73 72,GARDEN,2026-03-28,2,90000,yes,Walk-in
+1029,Esther H.,0060 13 30,garden,24/05/2026,5,90000,,WhatsApp
+1030,David M.,0010 72 97, Garden,2026-03-24,1,90000 BIF,yes,Walk-in
+1031,Bosco N.,+257 00 67 61 48,suite,07/05/2026,5,260000,Yes,phone
+1032,Olivier P.,+257 00 28 63 54,lake view,2026-03-13,,150000,,Phone
+1033,Inès R.,0058 50 25,GARDEN,2026-04-27,5,90000,Yes,booking 
+1034,Henri S.,00 52 10 51,lake view,2026-04-23,1,150000,yes,Phone
+1035,Esther H.,00 53 60 25,Garden ,2026-03-16,2,90000,Yes,WhatsApp
+1036,Moïse D.,+257 00 35 11 47,Garden ,2026-05-02,-2,"90,000 BIF",no,Phone
+1037,Olivier P.,,Garden ,2026-04-10,1,90000 BIF,no,Walk-in
+1038,Henri S.,,SUITE,19/05/2026,2,260000,yes,phone
+1009,Bosco N.,+257 00 27 11 71,lake view,2026-03-12,2,150000,yes,phone
+1039,Moïse D.,+257 00 42 57 18,Garden,06/03/2026,2,90000,,booking 
+1040,Inès R.,,Garden,2026-03-12,2,,yes,phone
+1041,Olivier P.,,Lake View,2026-05-17,2,150000,no,Booking
+1030,David M.,0010 72 97, Garden,2026-03-24,1,90000 BIF,yes,Walk-in
+1042,Fabrice B.,+257 00 60 59 85,Garden,2026-05-19,2,90000,yes,whatsapp
+1043,Olivier P.,0019 56 64,LAKE VIEW,09/04/2026,2,150000,yes,phone
+1044,Patience W.,+257 00 45 16 45,Gardn,2026-03-03,2,90000,NO,WhatsApp
+1045,Grace U.,+257 00 23 16 94,GARDEN,2026-05-24,,90000,no,Phone
+1046,Carine I.,+257 00 46 91 29,Lake View,21/04/2026,3,150000,no,whatsapp
+1015,Moïse D.,,suite,2026-04-20,3,260000 BIF,Yes,WhatsApp
+1047,Henri S.,+257 00 41 44 65, Lake View,2026-03-11,3,150000,yes,booking 
+1048,Kevin O.,0075 50 34,lake view,2026-03-21,2,150 000,no,Phone
+1049,Moïse D.,,Lake View,2026-04-09,2,15000,NO,phone
+1050,Carine I.,+257 00 57 64 13,Suite,2026-05-23,2,260000,yes,whatsapp
+1004,David M.,0015 88 90,SUITE,16/03/2026,2,260000,Yes,Walk-in
+1051,Carine I.,0090 61 80,Gardn,2026-05-15,1,90000,,whatsapp
+1052,Jean-Marie T.,0080 36 20,Suite ,19/04/2026,3,260000,yes,WhatsApp
+1053,Aline K.,0016 62 67,Suite ,2026-05-20,3,260000,Yes,WhatsApp
+1054,Moïse D.,00 88 27 92,Lake View ,2026-03-06,2,150000,,WhatsApp
+1055,Aline K.,00 46 72 16,Lake View ,2026-05-20,5,150000,yes,WhatsApp
+1056,Henri S.,+257 00 80 26 31,Suite,09/03/2026,4,260000,Yes,booking 
