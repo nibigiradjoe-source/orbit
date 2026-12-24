@@ -367,6 +367,7 @@ html{scrollbar-color:var(--line) var(--bg)}
 .vt-c{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px} .vt-c .btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)} .vt-2{display:flex;flex-wrap:wrap;gap:4px 36px} .vt-cells{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px} .vt-cells span{padding:8px 12px;border-radius:8px;background:var(--bg);font:600 15px var(--code)} .vt-cells .nul{background:var(--bad-soft);color:var(--bad)} .vt-cells .fil{background:var(--warn-soft);color:var(--warn)}
 .sq code{display:block;color:var(--muted)} .sq code.done{color:var(--ink)} .sq code.on{background:var(--accent-soft);color:var(--ink);font-weight:700}
 .vt-bars{display:flex;align-items:flex-end;gap:2px;height:180px;margin:10px 0 14px;border-bottom:1px solid var(--line)} .vt-bars i{flex:1;background:var(--lamp);border-radius:3px 3px 0 0;min-width:2px} .vt-bars .zero{background:var(--bad)} .vt-bars .part{opacity:.5}
+.cg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px} .cg-n{flex:1 1 84px;display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:var(--bg)} .cg-n b{font-size:14px;color:var(--muted)} .cg-n span{font:700 20px var(--code)} .cg-f{color:var(--ink)} .cg-b{color:var(--lamp)} .cg-l{flex-basis:100%;display:flex;gap:18px;font-size:14px;font-weight:600}
 /* ---------- scenes */
 .scene{margin:0;border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
 .scene-stage{display:flex;flex-direction:column;gap:12px}
