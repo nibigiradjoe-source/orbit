@@ -240,7 +240,7 @@ const txc = o => mx(txc0(o)), txc0 = o => String(L(o) ?? '').split(/(`[^`]+`)/).
 function md(src) {
   const text = L(src);
   if (!text) return '';
-  return text.split(/(```[\s\S]*?```)/).flatMap(part => /^```/.test(part) ? [part] : part.split(/\n{2,}/)).filter(b => b.trim()).map(block => {
+  return text.split(/(```[\s\S]*?```)/).flatMap(part => /^```/.test(part) ? [part] : part.replace(/^(?!- |\d+\. |\||\s)(.+)\n(?=- |\d+\. |\|)/gm, '$1\n\n').replace(/^((?:- |\d+\. ).*)\n(?!- |\d+\. |\s|\|)/gm, '$1\n\n').split(/\n{2,}/)).filter(b => b.trim()).map(block => {
     if (/^```out/.test(block)) return `<pre class="code out" tabindex="0" aria-label="${lang() === 'fr' ? 'Résultat' : 'Output'}"><code>${esc(block.replace(/^```out\n?/, '').replace(/\n?```\s*$/, ''))}</code></pre>`;
     if (/^```term/.test(block)) return `<pre class="code term" tabindex="0" aria-label="Terminal"><code>${esc(block.replace(/^```term\n?/, '').replace(/\n?```\s*$/, '')).replace(/^\$ .*$/gm, '<b>$&</b>')}</code></pre>`;
     if (/^```/.test(block) && /```$/.test(block.trim())) return `<pre class="code" tabindex="0"><code>${esc(block.replace(/^```\w*\n?/, '').replace(/\n?```\s*$/, ''))}</code></pre>`;
