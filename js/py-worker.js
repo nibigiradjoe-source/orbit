@@ -101,7 +101,7 @@ self.onmessage = async e => {
     outLen = 0;
     if (id == null) return; // warm-up only
     for (const [n, v] of Object.entries(files)) py.FS.writeFile(`/home/pyodide/${n}`, v);
-    const need = /^\s*(?:import|from)\s+(numpy|pandas|sklearn|scipy)/m.test(src + '\n' + (tests || []).join('\n'));
+    const need = /^\s*(?:import|from)\s+(numpy|pandas|sklearn|scipy|bs4)/m.test(src + '\n' + (tests || []).join('\n'));
     if (need) { say('stage', { s: 'pkg' }); await py.loadPackagesFromImports(src + '\n' + (tests || []).join('\n'), { messageCallback: () => {}, errorCallback: () => {} }); }
     say('stage', { s: 'run' });
     const t0 = performance.now();

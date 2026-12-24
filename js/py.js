@@ -30,7 +30,7 @@ function run(src, { inputs = [], tests = null, onOut = () => {}, onPlot = () => 
   });
 }
 function cancel() { const j = job; job = null; stop(); j?.end({ ok: false, err: LX('Stopped.', 'Arrêté.'), tests: [], stopped: true }); }
-const stageText = s => ({ load: LX('Starting Python. The first time it downloads about 13 MB, then it stays on this device.', 'Démarrage de Python. La première fois, environ 13 Mo sont téléchargés, puis cela reste sur cet appareil.'), pkg: LX('Loading the science libraries (once per device)', 'Chargement des bibliothèques scientifiques (une fois par appareil)'), run: LX('Running', 'Exécution'), failed: LX('Python could not start', 'Python n’a pas pu démarrer') }[s] || '');
+const stageText = s => ({ load: LX('Starting Python. The first time it downloads about 13 MB, then it stays on this device.', 'Démarrage de Python. La première fois, environ 13 Mo sont téléchargés, puis cela reste sur cet appareil.'), pkg: LX('Loading the science libraries: up to 26 MB, once per device', 'Chargement des bibliothèques scientifiques : jusqu’à 26 Mo, une fois par appareil'), run: LX('Running', 'Exécution'), failed: LX('Python could not start', 'Python n’a pas pu démarrer') }[s] || '');
 
 /* ------------------------------------------------ editor: a textarea over a coloured copy */
 const KW = /\b(?:False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield|match|case)\b/;

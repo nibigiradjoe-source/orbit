@@ -960,7 +960,7 @@ function vLesson(r) {
     ${(dp.detail || []).map(d => block(L(d.h), `<div class="prose">${md(d.b)}</div>`)).join('')}
     ${block(t('analogy'), `<div class="analogy prose">${md(l.analogy)}</div>`)}
     ${block(t('example'), `<div class="prose">${md(l.example)}</div>`)}
-    ${dp.run ? block(LX('Run it yourself', 'Lancez-le vous-même'), `<p class="muted">${esc(L(dp.run.t))}</p><div data-run="${esc(l.id)}"></div>`) : ''}
+    ${dp.run ? block(LX('Run it yourself', 'Lancez-le vous-même'), `<p class="muted">${esc(L(dp.run.t))}</p><div data-run="${esc(l.id)}"></div>${dp.run.code.includes('data/') ? `<p class="note">${esc(LX('The files in data/ are invented practice data.', 'Les fichiers de data/ sont des données d’entraînement inventées.'))}</p>` : ''}`) : ''}
     ${dp.terms ? block(LX('Words to know', 'Mots à connaître'), `<dl class="terms">${dp.terms.map(x => `<div><dt>${inline(L(x.t))}</dt><dd>${inline(L(x.d))}</dd></div>`).join('')}</dl>`) : ''}
     ${dp.uses ? block(LX('Where you will use it', 'Où vous l’utiliserez'), `<ul class="plain">${dp.uses.map(x => `<li>${inline(L(x))}</li>`).join('')}</ul>`) : ''}
     ${dp.mistakes ? block(LX('Common mistakes', 'Erreurs fréquentes'), `<div class="miss">${dp.mistakes.map(x => `<div><p><b>${inline(L(x.w))}</b></p><p>${inline(L(x.r))}</p></div>`).join('')}</div>`) : ''}
@@ -1415,7 +1415,10 @@ document.addEventListener('change', e => {
   fr.readAsText(e.target.files[0]);
 });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ui.installEvt = e; if (route().name === 'prefs') render(); });
-if (!IN_CLAUDE && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { /* offline mode unavailable */ });
+if (!IN_CLAUDE && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) { navigator.serviceWorker.register('sw.js').catch(() => { /* offline mode unavailable */ });
+  // a new version is ready: show it at the next page change, never in the middle of an exam or while something is being typed
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { ui.fresh = true; toast(LX('A new version of Orbit is ready. It opens at your next page change.', 'Une nouvelle version d’Orbit est prête. Elle s’ouvre au prochain changement de page.')); });
+  window.addEventListener('hashchange', () => { if (ui.fresh && !(ui.exam && !ui.exam.result) && !location.hash.startsWith('#practical')) location.reload(); }); }
 
 /* ---------------------------------------------------------------- events */
 document.addEventListener('click', async e => {

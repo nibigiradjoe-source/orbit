@@ -405,7 +405,7 @@ function kanban(el, sc, ctx) {
       col.querySelector('.kb-cards').innerHTML = inCol.map(c => `<span class="kb-card">${esc(L(sc.cards[c.i]))}${k === 1 ? `<i style="width:${Math.min(100, c.w / NEED * 100)}%"></i>` : ''}</span>`).join('');
     });
     const done = cards.filter(c => c.col === 3).length;
-    stage.querySelector('.kb-stat').textContent = `${L(T('Step', 'Étape'))} ${t} · ${L(T('done', 'fait'))} ${done}/${N}${first ? ` · ${L(T('first done at step', '1re finie à l’étape'))} ${first}` : ''}`;
+    stage.querySelector('.kb-stat').textContent = `${L(T('Step', 'Étape'))} ${t}, ${L(T('done', 'fait'))} ${done}/${N}${first ? `, ${L(T('first done at step', '1re finie à l’étape'))} ${first}` : ''}`;
   };
   const pl = ticker(step, 700, ctx);
   const tog = stage.querySelector('.kb-tog input');
@@ -469,7 +469,7 @@ function trace(el, sc, ctx) {
     const rows = Object.entries(s.vars);
     stage.querySelector('.tr-vars tbody').innerHTML = rows.length ? rows.map(([k, v]) => `<tr class="${prev[k] !== v ? 'chg' : ''}"><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('') : `<tr><td class="muted">${esc(L(T('none yet', 'aucune pour l’instant')))}</td></tr>`;
     stage.querySelector('.tr-out').textContent = s.out || '';
-    stage.querySelector('.tr-meta').textContent = s.line ? `${L(T('About to run line', 'Prochaine ligne'))} ${s.line} · ${L(T('step', 'étape'))} ${i + 1}/${steps.length}` : L(T('Program finished.', 'Programme terminé.'));
+    stage.querySelector('.tr-meta').textContent = s.line ? `${L(T('About to run line', 'Prochaine ligne'))} ${s.line}, ${L(T('step', 'étape'))} ${i + 1}/${steps.length}` : L(T('Program finished.', 'Programme terminé.'));
   };
   const go = k => { prev = steps[i] ? steps[i].vars : {}; i = Math.max(0, Math.min(steps.length - 1, k)); draw(); if (i === steps.length - 1) { tk.stop(); const pb = el.querySelector('[data-sc="play"]'); if (pb) pb.textContent = L(PLAY); } };
   const tk = ticker(() => go(i + 1), 1100, ctx);

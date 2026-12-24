@@ -34,6 +34,6 @@ Then open http://localhost:8000.
 
 ## Credits
 
-Python in the browser: [Pyodide](https://pyodide.org) (MPL 2.0) with NumPy, pandas, SciPy and scikit-learn (BSD licences), see `vendor/py/README.md`. The files in `content/data` are invented practice data.
+Python in the browser: [Pyodide](https://pyodide.org) (MPL 2.0) with NumPy, pandas, SciPy and scikit-learn (BSD licences), see `vendor/py/README.txt`. The files in `content/data` are invented practice data.
 
 Star positions: HIPPARCOS catalogue through [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD licence). 3D scenes: [three.js](https://threejs.org) (MIT licence). Type: Young Serif, Atkinson Hyperlegible Next and Mono, Noto Sans Math (SIL Open Font Licence, see `fonts/LICENSES.txt`).
