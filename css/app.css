@@ -340,7 +340,7 @@ label.typed input{min-height:52px;font-size:18px;max-width:340px}
 .miss{display:flex;flex-direction:column;gap:18px;max-width:66ch} .miss p{margin:0} .miss p+p{color:var(--muted);margin-top:4px}
 .indep{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:18px} .indep li::marker{color:var(--lamp);font-weight:700}
 .recap{display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:20px;background:var(--surface)} details .recap{padding:4px 0 20px;background:none;border-radius:0} details .recap>h2{display:none}
-.cards{display:grid;gap:10px} @media (min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}} .cards details{border-radius:14px;border:1.5px solid var(--line);background:var(--bg)} .cards summary{padding:14px 16px;cursor:pointer;font-weight:600;list-style:none;min-height:52px} .cards summary::-webkit-details-marker{display:none} .cards details[open] summary{color:var(--muted);font-weight:500;padding-bottom:4px} .cards p{margin:0;padding:0 16px 16px;font-weight:600}
+.cards{display:grid;gap:10px} @media (min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}} .cards details{border-radius:14px;border:1.5px solid var(--line);background:var(--bg)} .cards summary{display:block;padding:14px 16px;cursor:pointer;font-weight:600;list-style:none;min-height:52px} .cards summary::-webkit-details-marker{display:none} .cards details[open] summary{color:var(--muted);font-weight:500;padding-bottom:4px} .cards p{margin:0;padding:0 16px 16px;font-weight:600}
 .item.check{cursor:pointer} .item.check input{width:24px;height:24px;flex:none;accent-color:var(--lamp)} .chat.big{max-height:none} .msg.ai p{margin:0} .msg.ai p+p,.msg.ai p+ul,.msg.ai p+ol,.msg.ai ul+p,.msg.ai ol+p,.msg.ai pre+p,.msg.ai p+pre{margin-top:10px} .chips .btn[aria-pressed="true"]{border-color:var(--lamp);color:var(--ink);background:var(--accent-soft)}
 .lab-grid>*,.cols>*{min-width:0} .ed-in{max-width:100%}
 @media (max-width:560px){.tbl2 .wide{display:none}.tbl2 th,.tbl2 td{padding-right:10px}.tbl2 td:last-child{padding-right:0}}
@@ -475,6 +475,7 @@ input[type=range]{accent-color:var(--accent);min-height:32px}
 @media (prefers-reduced-motion:reduce){.kb-card{animation:none}}
 pre.code{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);overflow-x:auto;font:500 12.5px/1.5 var(--code);white-space:pre}
 pre.code:has(+.out){margin-bottom:0;border-radius:10px 10px 0 0} pre.code+pre.code.out{margin-top:-14px;border-style:dashed;border-top:0;border-radius:0 0 10px 10px;background:none;color:var(--muted)}
+pre.code.term{color:var(--muted)} pre.code.term b,.why pre.code.term b:first-child{display:inline;color:var(--ink);font-weight:700}
 pre.code code{font:inherit;background:none;padding:0;border-radius:0}
 p code,li :not(pre)>code,li>code,.opt code,.pill code,legend code,td code{font:500 0.9em var(--code);overflow-wrap:anywhere;background:var(--surface);padding:1px 4px;border-radius:4px}
 /* cost scene */
