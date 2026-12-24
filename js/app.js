@@ -1348,14 +1348,14 @@ function mountScenes() {
     ui.sceneCleanups.push(window.OrbitScenes.mount(mount, def, { lang: lang(), reduced: REDUCED, saver: !!state.settings.saver, L }));
   })).catch(() => figs.forEach(f => { f.querySelector('.scene-mount').innerHTML = `<p class="small muted">${esc(lang() === 'fr' ? 'Animation indisponible hors ligne pour l’instant.' : 'Animation not available offline yet.')}</p>`; }));
 }
-function keyIdeas(l) { return [...new Set((L(l.core).match(/\*\*(.+?)\*\*/g) || []).map(x => x.slice(2, -2).replace(/[:.]$/, '')))].slice(0, 6); }
+function keyIdeas(l) { if (l.deep?.terms) return l.deep.terms.map(x => L(x.t || x.w || x.term || x[0] || '')).filter(Boolean).slice(0, 5); return [...new Set((L(l.core).match(/\*\*(.+?)\*\*/g) || []).map(x => x.slice(2, -2).replace(/[:.]$/, '')))].slice(0, 6); }
 function teachHTML(l) {
   const saved = state.progress.teach?.[l.id]?.text || '';
   const keys = keyIdeas(l);
   return `<div class="block"><h2 class="label">${esc(lang() === 'fr' ? 'Expliquez-le à votre tour' : 'Teach it back')}</h2>
     <p class="small muted">${esc(lang() === 'fr' ? 'Expliquez l’idée en 2–3 phrases, comme à un membre de votre équipe. C’est la façon la plus sûre de vérifier que vous avez compris.' : 'Explain the idea in 2–3 sentences, as you would to someone on your team. It is the surest test that you understood it.')}</p>
     <textarea id="teach-${esc(l.id)}" aria-label="${esc(lang() === 'fr' ? 'Votre explication' : 'Your explanation')}">${esc(saved)}</textarea>
-    ${keys.length ? `<p class="small muted">${esc(lang() === 'fr' ? 'Avez-vous utilisé :' : 'Did you use:')} ${keys.map(k => `<span class="pill plain">${inline(k)}</span>`).join(' ')}</p>` : ''}
+    ${keys.length ? `<p class="small muted">${esc(lang() === 'fr' ? 'Avez-vous utilisé ces mots ?' : 'Did you use these words?')} ${keys.map(k => inline(k)).join(', ')}</p>` : ''}
     <div class="row"><button class="btn small" data-action="teach-save" data-id="${esc(l.id)}">${esc(t('saved') === 'Saved' ? 'Save' : 'Enregistrer')}</button>
     <button class="btn small" data-action="teach-ai" data-id="${esc(l.id)}" data-needs-sample hidden>${esc(lang() === 'fr' ? 'Avis du tuteur' : 'Get tutor feedback')}</button></div>
     <div class="why" id="teach-out-${esc(l.id)}" hidden></div></div>`;
